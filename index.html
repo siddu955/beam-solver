@@ -1,0 +1,1434 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beam Solver — SIT Mechanical Engineering</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f8fafc;--surface:#fff;--surface-2:#f1f5f9;--ink:#0f172a;--ink-2:#334155;
+  --muted:#64748b;--line:#e2e8f0;--line-2:#cbd5e1;
+  --primary:#2563eb;--primary-2:#1d4ed8;--primary-soft:#dbeafe;--primary-border:#93c5fd;
+  --teal:#0d9488;--teal-soft:#ccfbf1;
+  --red:#dc2626;--red-soft:#fef2f2;
+  --amber:#d97706;--amber-soft:#fffbeb;
+  --green:#059669;--green-soft:#ecfdf5;
+  --purple:#7c3aed;--purple-soft:#f3e8ff;
+  --shadow:0 4px 6px -1px rgba(15,23,42,.08),0 2px 4px -2px rgba(15,23,42,.04);
+  --shadow-lg:0 10px 15px -3px rgba(15,23,42,.1),0 4px 6px -4px rgba(15,23,42,.05);
+  --shadow-xl:0 25px 50px -12px rgba(15,23,42,.25);
+  --shadow-glow:0 0 0 3px rgba(37,99,235,.15),0 8px 20px rgba(37,99,235,.2);
+  --radius:14px;--radius-lg:18px;
+  --mono:'JetBrains Mono',monospace;
+  --ease-spring:cubic-bezier(.34,1.56,.64,1);
+  --ease-smooth:cubic-bezier(.4,0,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+body{background:linear-gradient(135deg,#f0f4f8 0%,#e8eef5 50%,#f0f4f8 100%);color:var(--ink);font:14px/1.6 Inter,-apple-system,system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 16px;font-weight:600;font-size:13px;transition:all .2s var(--ease-smooth);position:relative;overflow:hidden}
+button:active{transform:translateY(1px) scale(.98)}
+button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+input,select,textarea{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink);outline:none;transition:all .2s;width:100%}
+input:hover,select:hover{border-color:var(--line-2)}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.5);transform:scale(0);animation:rippleAnim .6s ease-out;pointer-events:none}
+@keyframes rippleAnim{to{transform:scale(4);opacity:0}}
+.app{max-width:1400px;margin:0 auto;padding:20px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 24px;background:linear-gradient(135deg,#0f172a 0%,#1e293b 50%,#0f172a 100%);border-radius:var(--radius-lg);margin-bottom:20px;box-shadow:var(--shadow-xl);position:relative;overflow:hidden;animation:slideDown .6s var(--ease-spring)}
+.top::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 100% 0%,rgba(37,99,235,.2),transparent 60%);animation:shimmer 8s ease-in-out infinite}
+.top::after{content:"";position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:linear-gradient(45deg,transparent 30%,rgba(255,255,255,.03) 50%,transparent 70%);animation:shine 6s linear infinite}
+@keyframes shimmer{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes shine{0%{transform:translateX(-100%) rotate(45deg)}100%{transform:translateX(100%) rotate(45deg)}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-30px)}to{opacity:1;transform:translateY(0)}}
+.brand{display:flex;align-items:center;gap:12px;position:relative;z-index:1;min-width:0}
+.college-logo{width:48px;height:48px;border-radius:11px;object-fit:contain;background:#fff;padding:4px;border:1px solid rgba(255,255,255,.25);box-shadow:0 2px 8px rgba(0,0,0,.3);flex-shrink:0}
+.logo{width:48px;height:48px;border-radius:14px;background:linear-gradient(145deg,#2563eb,#1e40af,#7c3aed);background-size:200% 200%;animation:gradientShift 4s ease infinite;color:#fff;display:grid;place-items:center;font-size:22px;font-weight:900;box-shadow:0 4px 20px rgba(37,99,235,.5);border:2px solid rgba(255,255,255,.2);position:relative;flex-shrink:0}
+.logo::after{content:"";position:absolute;inset:-4px;border-radius:16px;border:2px solid rgba(96,165,250,.4);animation:logoPulse 2s ease-in-out infinite}
+@keyframes gradientShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes logoPulse{0%,100%{opacity:.4;transform:scale(1)}50%{opacity:.8;transform:scale(1.05)}}
+.brand-text{min-width:0}
+.brand h1{font-size:20px;font-weight:900;color:#fff;letter-spacing:-.03em;white-space:nowrap}
+.brand h1 span{background:linear-gradient(90deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.brand .tagline{font-size:10px;color:#94a3b8;letter-spacing:.03em;font-weight:600;margin-top:3px;line-height:1.4}
+.team-line{display:flex;flex-wrap:wrap;gap:3px 16px;margin-top:7px}
+.team-line span{font-size:10px;color:#cbd5e1;font-weight:650;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;letter-spacing:.01em}
+.team-line b{font-family:var(--mono);color:#93c5fd;font-weight:700;letter-spacing:.04em;font-size:10px}
+.usn-inline{background:transparent!important;border:none!important;color:#93c5fd;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.04em;width:10ch;padding:0!important;margin:0;text-transform:uppercase;box-shadow:none!important;outline:none!important;border-radius:0;caret-color:#93c5fd}
+.usn-inline:hover,.usn-inline:focus{background:transparent!important;border:none!important;box-shadow:none!important}
+.top-actions{display:flex;gap:10px;position:relative;z-index:1;flex-shrink:0}
+.top-actions button{background:rgba(255,255,255,.08);color:#e2e8f0;border:1px solid rgba(255,255,255,.15);padding:9px 16px;font-size:12px;backdrop-filter:blur(10px);transition:all .25s}
+.top-actions button:hover{background:rgba(255,255,255,.18);transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.top-actions .pdf{background:linear-gradient(135deg,#dc2626,#b91c1c);border-color:#ef4444}
+.top-actions .pdf:hover{box-shadow:0 4px 15px rgba(220,38,38,.4)}
+.stepper{display:flex;align-items:center;gap:4px;padding:14px 18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:20px;box-shadow:var(--shadow);overflow-x:auto;position:relative;animation:fadeInUp .6s var(--ease-smooth) .1s backwards}
+.stepper::before{content:"";position:absolute;bottom:0;left:0;height:3px;background:linear-gradient(90deg,var(--primary),#7c3aed);width:var(--progress,16%);transition:width .5s var(--ease-smooth);border-radius:3px 3px 0 0}
+.step{display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:10px;cursor:pointer;transition:all .25s var(--ease-smooth);white-space:nowrap}
+.step:hover{background:var(--surface-2);transform:translateY(-2px)}
+.step .num{width:30px;height:30px;background:var(--surface-2);color:var(--muted);border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;border:2px solid var(--line);transition:all .3s var(--ease-spring)}
+.step .lbl{font-size:12px;font-weight:600;color:var(--muted);transition:color .3s}
+.step.active{background:linear-gradient(135deg,var(--primary-soft),#ede9fe)}
+.step.active .num{background:linear-gradient(135deg,var(--primary),#7c3aed);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(37,99,235,.4);transform:scale(1.1)}
+.step.active .lbl{color:var(--primary);font-weight:700}
+.step.done .num{background:var(--green);color:#fff;border-color:var(--green)}
+.step.done .num span{display:none}
+.step.done .num::before{content:"✓";animation:checkPop .4s var(--ease-spring)}
+@keyframes checkPop{0%{transform:scale(0)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
+.step-divider{width:16px;height:2px;background:var(--line);flex-shrink:0;border-radius:2px}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.page{display:none}
+.page.active{display:block;animation:pageIn .5s var(--ease-spring)}
+.page.exit-left{animation:pageOutLeft .3s var(--ease-smooth) forwards}
+.page.exit-right{animation:pageOutRight .3s var(--ease-smooth) forwards}
+@keyframes pageIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+@keyframes pageOutLeft{to{opacity:0;transform:translateX(-40px)}}
+@keyframes pageOutRight{to{opacity:0;transform:translateX(40px)}}
+.page-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:36px;box-shadow:var(--shadow-lg);margin-bottom:20px;position:relative;overflow:hidden}
+.page-card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--primary),#7c3aed,var(--teal));opacity:0;transition:opacity .3s}
+.page-card:hover::before{opacity:1}
+.page-head{text-align:center;margin-bottom:32px;position:relative}
+.page-head .kicker{font-size:11px;font-weight:800;letter-spacing:.2em;color:var(--primary);text-transform:uppercase;display:inline-block;padding:4px 12px;background:var(--primary-soft);border-radius:20px;margin-bottom:10px;animation:fadeInUp .5s .1s backwards}
+.page-head h2{font-size:32px;font-weight:900;margin:8px 0 12px;letter-spacing:-.03em;background:linear-gradient(135deg,var(--ink) 0%,var(--ink-2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:fadeInUp .5s .15s backwards}
+.page-head p{color:var(--muted);font-size:15px;max-width:620px;margin:0 auto;animation:fadeInUp .5s .2s backwards}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;perspective:1000px}
+.sel-card{padding:26px;border:2px solid var(--line);border-radius:var(--radius);background:var(--surface);cursor:pointer;transition:all .3s var(--ease-smooth);position:relative;overflow:hidden;transform-style:preserve-3d}
+.sel-card::before{content:"";position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(37,99,235,.05),transparent);transition:left .6s}
+.sel-card:hover::before{left:100%}
+.sel-card:hover{border-color:var(--primary-border);transform:translateY(-6px) rotateX(2deg);box-shadow:var(--shadow-lg)}
+.sel-card.selected{border-color:var(--primary);background:linear-gradient(135deg,#eff6ff,#ede9fe);box-shadow:var(--shadow-glow)}
+.sel-card.selected::after{content:"✓";position:absolute;top:14px;right:14px;width:28px;height:28px;background:linear-gradient(135deg,var(--primary),#7c3aed);color:#fff;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;animation:checkPop .4s var(--ease-spring);box-shadow:0 2px 8px rgba(37,99,235,.4);z-index:2}
+.icon-box{height:88px;display:grid;place-items:center;overflow:hidden;margin-bottom:12px;border-radius:12px}
+.sel-card .icon{font-size:44px;display:block;margin:0;transition:transform .35s var(--ease-spring)}
+.sel-card:hover .icon{transform:scale(1.35) rotate(-12deg)}
+.sel-card svg{width:100%;height:80px;display:block;margin:0;transition:transform .35s var(--ease-spring)}
+.sel-card:hover svg{transform:scale(1.1)}
+.sel-card h3{font-size:17px;font-weight:800;margin-bottom:8px;letter-spacing:-.02em}
+.sel-card p{font-size:12.5px;color:var(--muted);line-height:1.6}
+.sel-card code{background:var(--primary-soft);padding:2px 6px;border-radius:4px;font-family:var(--mono);font-size:11px;color:var(--primary)}
+.page-nav{display:flex;justify-content:space-between;gap:12px;margin-top:28px;padding-top:28px;border-top:1px solid var(--line)}
+.btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff;box-shadow:0 4px 14px rgba(37,99,235,.35);padding:13px 26px;font-size:14px;font-weight:700;position:relative;overflow:hidden}
+.btn-primary::before{content:"";position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);transition:left .5s}
+.btn-primary:hover::before{left:100%}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(37,99,235,.45)}
+.btn-secondary{background:var(--surface);border:1.5px solid var(--line);color:var(--ink-2);padding:13px 26px;font-weight:600}
+.btn-secondary:hover{border-color:var(--line-2);background:var(--surface-2);transform:translateY(-1px)}
+.beam-config{display:grid;grid-template-columns:380px 1fr;gap:20px;margin-top:24px}
+@media(max-width:900px){.beam-config{grid-template-columns:1fr}}
+.config-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;animation:fadeInUp .5s .2s backwards}
+.config-panel h3{font-size:13px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px;color:var(--ink);letter-spacing:-.01em}
+.config-panel h3 .icon{font-size:17px}
+.field label{display:block;font-size:11px;color:var(--ink-2);margin-bottom:5px;font-weight:650}
+.field .hint{font-size:10px;color:var(--muted);margin-top:4px}
+.beam-canvas{background:linear-gradient(180deg,#fff 0%,#f8fafc 100%);border:1px solid var(--line);border-radius:var(--radius);padding:20px;min-height:320px;position:relative;user-select:none;box-shadow:inset 0 2px 8px rgba(15,23,42,.04)}
+.anchor-point{cursor:crosshair;transition:all .2s}
+.anchor-point:hover .anchor-ring{opacity:1;transform:scale(1.4)}
+.anchor-point:hover .anchor-dot{transform:scale(1.2)}
+.anchor-ring{opacity:0;transition:all .25s var(--ease-spring);transform-origin:center}
+.anchor-dot{transition:transform .2s var(--ease-spring);transform-origin:center}
+@keyframes anchorPulse{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:1;transform:scale(1.15)}}
+.dim-input-popup{position:fixed;z-index:1001;background:rgba(255,255,255,.95);backdrop-filter:blur(20px);border:2px solid var(--primary);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow-xl),0 0 0 4px rgba(37,99,235,.1);min-width:220px;animation:popupIn .3s var(--ease-spring)}
+@keyframes popupIn{from{opacity:0;transform:scale(.8) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.dim-input-popup label{display:block;font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px;margin-top:10px}
+.dim-input-popup label:first-child{margin-top:0}
+.dim-input-popup input{width:100%;padding:9px 11px;font-size:15px;font-weight:700;border:1.5px solid var(--primary-border);text-align:center;font-family:var(--mono)}
+.dim-input-popup .popup-actions{display:flex;gap:8px;margin-top:14px}
+.dim-input-popup .popup-actions button{flex:1;padding:9px;font-size:12px;font-weight:700}
+.dim-input-popup .popup-actions .ok{background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff}
+.dim-input-popup .popup-actions .cancel{background:var(--surface-2);color:var(--muted)}
+.load-palette{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px}
+.load-type{padding:14px 10px;border:2px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer;text-align:center;font-size:11px;font-weight:700;color:var(--ink-2);transition:all .25s var(--ease-spring);user-select:none;position:relative;overflow:hidden}
+.load-type::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,var(--primary-soft),#ede9fe);opacity:0;transition:opacity .25s}
+.load-type:hover{border-color:var(--primary-border);transform:translateY(-3px) scale(1.02);box-shadow:var(--shadow-lg)}
+.load-type:hover::before{opacity:1}
+.load-type.selected{border-color:var(--primary);box-shadow:var(--shadow-glow);transform:translateY(-2px)}
+.load-type.selected::before{opacity:1}
+.load-type.selected::after{content:"✓";position:absolute;top:6px;right:8px;width:18px;height:18px;background:var(--primary);color:#fff;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:900;animation:checkPop .3s var(--ease-spring)}
+.load-type .icon{font-size:26px;display:block;margin-bottom:5px;position:relative;z-index:1;transition:transform .3s var(--ease-spring)}
+.load-type:hover .icon{transform:scale(1.2) translateY(-2px)}
+.load-type span{position:relative;z-index:1}
+.load-type small{color:var(--muted);font-size:9px;font-weight:600}
+.load-list{display:flex;flex-direction:column;gap:9px;margin-top:14px;max-height:320px;overflow-y:auto;padding-right:4px}
+.load-item{padding:11px 13px;background:var(--surface);border:1.5px solid var(--line);border-radius:11px;display:flex;align-items:center;gap:11px;transition:all .25s var(--ease-smooth);animation:slideInRight .4s var(--ease-spring) backwards}
+.load-item:hover{border-color:var(--primary-border);box-shadow:var(--shadow);transform:translateX(4px)}
+@keyframes slideInRight{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}
+.load-item .badge{font-size:9px;font-weight:900;padding:4px 8px;border-radius:6px;text-transform:uppercase;letter-spacing:.06em;flex-shrink:0}
+.load-item .badge.point{background:linear-gradient(135deg,#fee2e2,#fecaca);color:#dc2626}
+.load-item .badge.udl{background:linear-gradient(135deg,#dbeafe,#bfdbfe);color:#2563eb}
+.load-item .badge.uvl{background:linear-gradient(135deg,#fef3c7,#fde68a);color:#d97706}
+.load-item .badge.moment{background:linear-gradient(135deg,#e0e7ff,#c7d2fe);color:#4f46e5}
+.load-item .info{flex:1;font-size:11.5px;min-width:0}
+.load-item .info b{display:block;font-size:12px;margin-bottom:1px;font-weight:700}
+.load-item .info small{color:var(--muted);font-size:10px;font-family:var(--mono)}
+.load-item .del{background:var(--red-soft);color:var(--red);border:1px solid #fecaca;width:28px;height:28px;padding:0;font-size:14px;border-radius:7px;flex-shrink:0;transition:all .2s}
+.load-item .del:hover{background:var(--red);color:#fff;transform:rotate(90deg)}
+.smart-status{background:linear-gradient(135deg,var(--purple-soft),#ede9fe);border:1.5px solid var(--purple);color:var(--purple);padding:12px 16px;border-radius:12px;font-size:12px;font-weight:700;margin-bottom:16px;display:none;animation:slideUp .3s var(--ease-spring);box-shadow:0 4px 12px rgba(124,58,237,.15)}
+.smart-status.show{display:flex;align-items:center;gap:12px}
+.smart-status .pulse-dot{width:10px;height:10px;background:var(--purple);border-radius:50%;animation:pulseDot 1.5s ease-in-out infinite;flex-shrink:0}
+@keyframes pulseDot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.3);opacity:.6}}
+@keyframes slideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.smart-status .cancel-smart{margin-left:auto;background:transparent;color:var(--purple);border:1.5px solid var(--purple);padding:5px 14px;font-size:11px;border-radius:8px}
+.smart-status .cancel-smart:hover{background:var(--purple);color:#fff}
+.results-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:900px){.results-grid{grid-template-columns:1fr}}
+.result-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);transition:all .3s;animation:fadeInUp .5s backwards}
+.result-card:nth-child(1){animation-delay:.1s}.result-card:nth-child(2){animation-delay:.2s}.result-card:nth-child(3){animation-delay:.3s}.result-card:nth-child(4){animation-delay:.4s}
+.result-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+.result-card.full{grid-column:1/-1}
+.result-card h3{font-size:15px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:9px;letter-spacing:-.01em}
+.diagram-tabs{display:flex;gap:4px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:4px;margin-bottom:14px}
+.diagram-tabs button{flex:1;background:transparent;color:var(--muted);font-size:11.5px;padding:8px 10px;border-radius:7px;font-weight:600}
+.diagram-tabs button:hover{color:var(--ink)}
+.diagram-tabs button.active{background:var(--surface);color:var(--primary);box-shadow:var(--shadow);font-weight:700}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+@media(max-width:700px){.metrics{grid-template-columns:1fr}}
+.metric{padding:20px 22px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);position:relative;overflow:hidden;transition:all .3s var(--ease-smooth);animation:metricIn .6s var(--ease-spring) backwards}
+.metric:nth-child(1){animation-delay:.1s}.metric:nth-child(2){animation-delay:.2s}.metric:nth-child(3){animation-delay:.3s}
+@keyframes metricIn{from{opacity:0;transform:translateY(20px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+.metric:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.metric::before{content:"";position:absolute;width:80px;height:80px;border-radius:50%;right:-30px;top:-30px;opacity:.15;transition:all .4s}
+.metric:nth-child(1)::before{background:var(--red)}.metric:nth-child(2)::before{background:var(--primary)}.metric:nth-child(3)::before{background:var(--teal)}
+.metric:hover::before{transform:scale(1.5);opacity:.25}
+.metric span{display:block;font-size:10px;font-weight:900;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;position:relative}
+.metric strong{font-size:32px;display:block;margin-top:8px;font-weight:900;color:var(--ink);position:relative;font-variant-numeric:tabular-nums;letter-spacing:-.04em;font-family:var(--mono)}
+.metric small{font-size:11px;color:var(--muted);display:block;margin-top:3px;position:relative;font-weight:600}
+.result-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}
+.result-table th,.result-table td{padding:11px 13px;border-bottom:1px solid var(--line);text-align:left}
+.result-table th{color:var(--muted);font-weight:800;background:var(--surface-2);font-size:10px;letter-spacing:.05em;text-transform:uppercase}
+.result-table th:first-child{border-radius:8px 0 0 8px}.result-table th:last-child{border-radius:0 8px 8px 0}
+.result-table td{color:var(--ink-2);font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:11.5px}
+.result-table tbody tr{transition:background .2s}
+.result-table tbody tr:hover td{background:var(--primary-soft)}
+.result-table tbody tr:last-child td{border-bottom:0}
+.solution-block{padding:16px 18px;background:var(--surface-2);border-radius:12px;border-left:4px solid var(--primary);margin-bottom:12px;transition:all .3s;animation:slideInRight .5s var(--ease-spring) backwards}
+.solution-block:hover{background:var(--primary-soft);transform:translateX(4px);box-shadow:var(--shadow)}
+.solution-block h4{font-size:12px;color:var(--primary);letter-spacing:.05em;margin-bottom:8px;font-weight:800;text-transform:uppercase}
+.solution-block p{font-size:12.5px;color:var(--ink-2);line-height:1.7;margin:5px 0}
+.solution-block .formula{font-family:var(--mono);font-size:12px;background:var(--surface);padding:12px 14px;border-radius:9px;color:var(--ink);line-height:1.8;margin:8px 0;white-space:pre-wrap;border:1px solid var(--line);box-shadow:inset 0 2px 4px rgba(15,23,42,.03)}
+.video-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.video-card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);transition:all .3s var(--ease-smooth)}
+.video-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-4px) scale(1.01)}
+.video-frame{aspect-ratio:16/9;background:#0f172a;position:relative;overflow:hidden}
+.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video-frame.thumb{cursor:pointer}
+.video-frame.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease-smooth);filter:saturate(1.05)}
+.video-frame.thumb:hover img{transform:scale(1.07)}
+.video-frame.thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(15,23,42,.55));pointer-events:none}
+.play-btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.94);color:#dc2626;display:grid;place-items:center;font-size:19px;padding-left:4px;box-shadow:0 8px 22px rgba(0,0,0,.4);transition:all .25s var(--ease-spring);z-index:2}
+.video-frame.thumb:hover .play-btn{transform:translate(-50%,-50%) scale(1.15);background:#fff}
+.thumb-tag{position:absolute;left:10px;bottom:10px;z-index:2;background:rgba(15,23,42,.8);color:#fff;font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:6px;backdrop-filter:blur(4px)}
+.video-meta{padding:13px}
+.video-meta b{display:block;font-size:12.5px;margin-bottom:4px;font-weight:700}
+.video-meta small{display:block;color:var(--muted);font-size:10.5px;line-height:1.5;margin-bottom:8px}
+.video-meta a{font-size:11px;color:var(--primary);text-decoration:none;font-weight:700;display:inline-flex;align-items:center;gap:4px;transition:gap .2s}
+.video-meta a:hover{gap:8px;text-decoration:underline}
+.practice-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:13px;margin-top:16px}
+.practice-card{border:1.5px solid var(--line);border-radius:13px;padding:16px;background:var(--surface);transition:all .3s var(--ease-smooth);position:relative;overflow:hidden}
+.practice-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--primary),#7c3aed);transform:scaleX(0);transition:transform .3s;transform-origin:left}
+.practice-card:hover::before{transform:scaleX(1)}
+.practice-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-3px);border-color:var(--primary-border)}
+.practice-card .diff{font-size:9px;font-weight:900;padding:4px 9px;border-radius:6px;text-transform:uppercase;letter-spacing:.06em;display:inline-block;margin-bottom:8px}
+.practice-card .diff.easy{background:var(--green-soft);color:var(--green)}
+.practice-card .diff.medium{background:var(--amber-soft);color:var(--amber)}
+.practice-card .diff.hard{background:var(--red-soft);color:var(--red)}
+.practice-card .diff.notebook{background:var(--purple-soft);color:var(--purple)}
+.practice-card h4{font-size:14px;font-weight:800;margin-bottom:6px}
+.practice-card p{font-size:11.5px;color:var(--ink-2);line-height:1.6;margin-bottom:10px}
+.quiz-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px;padding:14px 18px;background:linear-gradient(135deg,#fff,#f8fafc);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);position:sticky;top:10px;z-index:50;backdrop-filter:blur(8px)}
+.quiz-timer{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--primary);display:flex;align-items:center;gap:8px}
+.quiz-timer.low{color:var(--red);animation:pulseDot 1s infinite}
+.quiz-score{margin-left:auto;font-size:13px;font-weight:800;color:var(--ink-2)}
+.quiz-score.pass{color:var(--green)}
+.quiz-score.fail{color:var(--red)}
+.quiz-q{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px;animation:fadeInUp .45s backwards;transition:all .25s}
+.quiz-q:hover{box-shadow:var(--shadow)}
+.quiz-q .qtag{font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:5px;display:inline-block;margin-bottom:8px}
+.quiz-q .qtag.num{background:var(--primary-soft);color:var(--primary)}
+.quiz-q .qtag.con{background:var(--teal-soft);color:var(--teal)}
+.quiz-q h4{font-size:13.5px;font-weight:750;margin-bottom:12px;line-height:1.5}
+.quiz-opt{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;margin:7px 0;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--ink-2);transition:all .18s;background:var(--surface)}
+.quiz-opt:hover{border-color:var(--primary-border);background:var(--primary-soft);transform:translateX(3px)}
+.quiz-opt input{width:auto;margin:0;accent-color:var(--primary)}
+.quiz-opt.correct{border-color:var(--green);background:var(--green-soft);color:var(--green)}
+.quiz-opt.wrong{border-color:var(--red);background:var(--red-soft);color:var(--red)}
+.quiz-opt .mark{margin-left:auto;font-weight:900}
+.quiz-exp{font-size:11px;color:var(--muted);margin-top:10px;padding:9px 12px;background:var(--amber-soft);border:1px solid #fde68a;border-radius:8px;display:none;line-height:1.6}
+.quiz-exp.show{display:block;animation:fadeInUp .3s}
+.chat-fab{position:fixed;right:26px;bottom:26px;width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,var(--primary),#7c3aed);color:#fff;font-size:26px;box-shadow:0 10px 28px rgba(37,99,235,.5);z-index:1500;display:grid;place-items:center;transition:transform .25s var(--ease-spring)}
+.chat-fab:hover{transform:scale(1.1) rotate(10deg)}
+.chat-fab .fab-ping{position:absolute;inset:0;border-radius:50%;border:3px solid rgba(37,99,235,.55);animation:fabPing 2s infinite;pointer-events:none}
+@keyframes fabPing{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+.chat-panel{position:fixed;right:26px;bottom:100px;width:400px;max-width:calc(100vw - 32px);background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-xl);z-index:1500;display:flex;flex-direction:column;overflow:hidden;transform:translateY(24px) scale(.92);opacity:0;pointer-events:none;transition:all .32s var(--ease-spring);transform-origin:bottom right}
+.chat-panel.open{transform:translateY(0) scale(1);opacity:1;pointer-events:auto}
+.cp-head{padding:14px 16px;background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;display:flex;align-items:center;gap:10px}
+.cp-head .ava{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--primary),#7c3aed);display:grid;place-items:center;font-size:18px}
+.cp-head b{font-size:13px;display:block}
+.cp-head small{font-size:10px;color:#94a3b8;display:flex;align-items:center;gap:5px}
+.cp-head small::before{content:"";width:7px;height:7px;background:var(--green);border-radius:50%;animation:pulseDot 2s infinite}
+.cp-close{margin-left:auto;background:rgba(255,255,255,.1);color:#fff;width:30px;height:30px;padding:0;border-radius:8px;font-size:14px}
+.chat-messages{height:320px;overflow-y:auto;padding:14px;background:var(--surface-2);display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:10px 13px;border-radius:14px;font-size:12px;line-height:1.65;animation:msgIn .35s var(--ease-spring)}
+@keyframes msgIn{from{opacity:0;transform:translateY(10px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+.msg.user{align-self:flex-end;background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff;border-bottom-right-radius:5px;box-shadow:0 2px 8px rgba(37,99,235,.3)}
+.msg.bot{align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:5px;box-shadow:var(--shadow)}
+.msg b{display:block;font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px;opacity:.75}
+.msg code{background:rgba(15,23,42,.08);padding:2px 6px;border-radius:4px;font-family:var(--mono);font-size:11px}
+.msg i{color:var(--primary-2)}
+.typing .dots{display:inline-flex;gap:4px;padding:4px 2px}
+.typing .dots i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:dotB 1s infinite}
+.typing .dots i:nth-child(2){animation-delay:.15s}
+.typing .dots i:nth-child(3){animation-delay:.3s}
+@keyframes dotB{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 0;background:var(--surface)}
+.chip{background:var(--primary-soft);color:var(--primary-2);border:1px solid var(--primary-border);font-size:10px;font-weight:700;padding:6px 10px;border-radius:20px;transition:all .2s}
+.chip:hover{background:var(--primary);color:#fff;transform:translateY(-1px)}
+.chat-input{display:flex;gap:8px;align-items:center;padding:12px;background:var(--surface);border-top:1px solid var(--line)}
+.chat-input input{flex:1;min-height:44px;padding:10px 14px;border-radius:11px;font-size:12.5px}
+.chat-input button{height:44px;width:44px;padding:0;border-radius:11px;display:grid;place-items:center;flex-shrink:0;font-size:17px}
+.mic-btn{background:var(--surface);border:1.5px solid var(--line);color:var(--muted)}
+.mic-btn:hover{border-color:var(--red);color:var(--red);background:var(--red-soft)}
+.mic-btn.listening{background:var(--red-soft);color:var(--red);border-color:#fecaca;animation:micPulse 1.2s infinite}
+@keyframes micPulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.4)}50%{box-shadow:0 0 0 10px rgba(220,38,38,0)}}
+.send-btn{background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.3)}
+.send-btn:hover{transform:scale(1.05) rotate(-5deg)}
+.voice-hint{font-size:9.5px;color:var(--muted);text-align:center;padding:0 12px 10px;background:var(--surface)}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;padding:14px 24px;border-radius:12px;font-size:13px;font-weight:600;box-shadow:var(--shadow-xl);z-index:2000;display:flex;align-items:center;gap:10px;transition:transform .4s var(--ease-spring);opacity:0}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.toast.success{border-left:4px solid var(--green)}
+.toast.error{border-left:4px solid var(--red)}
+.toast .toast-icon{font-size:18px}
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty .icon{font-size:52px;margin-bottom:12px;opacity:.4;animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.plot-svg{width:100%;height:auto;display:block;background:#fff;border-radius:10px}
+.note{font-size:11.5px;color:var(--ink-2);padding:12px 14px;background:var(--amber-soft);border:1px solid #fde68a;border-radius:10px;margin-top:14px;line-height:1.7}
+.note b{color:var(--amber)}
+.spinner{width:20px;height:20px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;display:inline-block;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+.burst{position:fixed;pointer-events:none;z-index:3000}
+.burst-particle{position:absolute;width:8px;height:8px;border-radius:50%;animation:burstAnim 1s var(--ease-smooth) forwards}
+@keyframes burstAnim{to{transform:translate(var(--tx),var(--ty)) scale(0);opacity:0}}
+.print-only{display:none}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+@media(max-width:760px){
+  .app{padding:12px}
+  .top{flex-direction:column;align-items:flex-start;gap:12px;padding:16px}
+  .top-actions{width:100%;justify-content:flex-start;flex-wrap:wrap}
+  .brand{flex-wrap:wrap}
+  .team-line{gap:3px 12px}
+  .page-card{padding:20px}
+  .page-head h2{font-size:24px}
+  .metrics{grid-template-columns:1fr}
+  .beam-config{grid-template-columns:1fr}
+  .chat-panel{right:12px;bottom:92px}
+  .chat-fab{right:16px;bottom:18px}
+}
+</style></head><body>
+<div class="app">
+
+<header class="top">
+  <div class="brand">
+    <img class="college-logo" src="https://sit.ac.in/wp-content/uploads/2025/03/cropped-cropped-SIT-Logo-1.png" alt="SIT logo" onerror="this.style.display='none'">
+    <div class="logo">B</div>
+    <div class="brand-text">
+      <h1>Beam <span>Solver</span></h1>
+      <p class="tagline">Find the reactions at different kinds of support under different kind of loads</p>
+      <div class="team-line">
+        <span>Siddesh M <b>1SI25ME100</b></span>
+        <span>Sudeep D N <b>1SI25ME102</b></span>
+        <span>Rahul <b>1SI25ME082</b></span>
+        <span>Likith T S <b><input id="likithUsn" class="usn-inline" maxlength="12" autocomplete="off" spellcheck="false" aria-label="USN"></b></span>
+      </div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="pdf" id="pdfBtn">📄 Save PDF Report</button>
+    <button id="resetBtn">↺ New Problem</button>
+  </div>
+</header>
+
+<nav class="stepper" id="stepper">
+  <div class="step active" data-page="1"><span class="num"><span>1</span></span><span class="lbl">Method</span></div>
+  <span class="step-divider"></span>
+  <div class="step" data-page="2"><span class="num"><span>2</span></span><span class="lbl">Beam &amp; Supports</span></div>
+  <span class="step-divider"></span>
+  <div class="step" data-page="3"><span class="num"><span>3</span></span><span class="lbl">Apply Loads</span></div>
+  <span class="step-divider"></span>
+  <div class="step" data-page="4"><span class="num"><span>4</span></span><span class="lbl">Results</span></div>
+  <span class="step-divider"></span>
+  <div class="step" data-page="5"><span class="num"><span>5</span></span><span class="lbl">Learn</span></div>
+  <span class="step-divider"></span>
+  <div class="step" data-page="6"><span class="num"><span>6</span></span><span class="lbl">🏆 Quiz Time</span></div>
+</nav>
+
+<section class="page active" id="page1">
+  <div class="page-card">
+    <div class="page-head">
+      <div class="kicker">Step 1 of 6</div>
+      <h2>Choose Analysis Method</h2>
+      <p>Two standard methods taught in ME 3rd sem structural analysis.</p>
+    </div>
+    <div class="card-grid" id="methodGrid">
+      <div class="sel-card selected" data-method="direct">
+        <div class="icon-box"><span class="icon">⚖️</span></div>
+        <h3>Direct Method (Equilibrium)</h3>
+        <p>Apply <code>ΣFy=0</code> and <code>ΣM=0</code> about a support. Solve for reactions in one step. Best for statically determinate beams.</p>
+      </div>
+      <div class="sel-card" data-method="section">
+        <div class="icon-box"><span class="icon">✂️</span></div>
+        <h3>Section Method</h3>
+        <p>Cut the beam at a section x, take all forces/moments to the left of the cut. Build SFD &amp; BMD by evaluating at each key point.</p>
+      </div>
+    </div>
+    <div class="page-nav">
+      <div></div>
+      <button class="btn-primary" onclick="goToPage(2)">Next: Configure Beam →</button>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="page2">
+  <div class="page-card">
+    <div class="page-head">
+      <div class="kicker">Step 2 of 6</div>
+      <h2>Choose Beam Type &amp; Set Supports</h2>
+      <p>Drag supports to position them. Edit beam length anytime.</p>
+    </div>
+    <h3 style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:800;margin-bottom:14px">Beam Type</h3>
+    <div class="card-grid" id="beamGrid">
+      <div class="sel-card selected" data-beam="simple">
+        <div class="icon-box"><svg viewBox="0 0 200 80"><line x1="20" y1="45" x2="180" y2="45" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/><polygon points="20,60 32,45 8,45" fill="#0d9488"/><polygon points="180,60 192,45 168,45" fill="#0d9488"/><circle cx="20" cy="65" r="3" fill="#0d9488"/><circle cx="180" cy="65" r="3" fill="#0d9488"/></svg></div>
+        <h3>Simply Supported</h3><p>Pin at one end, roller at other.</p>
+      </div>
+      <div class="sel-card" data-beam="cantilever">
+        <div class="icon-box"><svg viewBox="0 0 200 80"><line x1="20" y1="45" x2="180" y2="45" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/><rect x="8" y="25" width="6" height="40" fill="#0d9488"/><line x1="8" y1="30" x2="2" y2="36" stroke="#0d9488" stroke-width="1.2"/><line x1="8" y1="38" x2="2" y2="44" stroke="#0d9488" stroke-width="1.2"/><line x1="8" y1="46" x2="2" y2="52" stroke="#0d9488" stroke-width="1.2"/></svg></div>
+        <h3>Cantilever</h3><p>Fixed at one end, free at other.</p>
+      </div>
+      <div class="sel-card" data-beam="overhang">
+        <div class="icon-box"><svg viewBox="0 0 200 80"><line x1="10" y1="45" x2="190" y2="45" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/><polygon points="40,60 52,45 28,45" fill="#0d9488"/><polygon points="160,60 172,45 148,45" fill="#0d9488"/><circle cx="40" cy="65" r="3" fill="#0d9488"/><circle cx="160" cy="65" r="3" fill="#0d9488"/></svg></div>
+        <h3>Overhanging</h3><p>Single or double overhang.</p>
+      </div>
+    </div>
+    <div class="beam-config">
+      <div class="config-panel">
+        <h3><span class="icon">📐</span> Beam Length</h3>
+        <div class="field"><label>Total span L</label><input id="inputL" type="number" value="6" step="0.1" min="1" max="50"><div class="hint">metres — editable anytime</div></div>
+        <h3 style="margin-top:20px"><span class="icon">⚓</span> Supports</h3>
+        <div id="supportsList"></div>
+        <div class="note"><b>💡 Tip:</b> Drag the numbered circles in the beam diagram to move supports.</div>
+      </div>
+      <div class="config-panel" style="padding:0;overflow:hidden"><div class="beam-canvas"><svg id="beamSvg" viewBox="0 0 800 280" class="plot-svg" style="cursor:default"></svg></div></div>
+    </div>
+    <div class="page-nav">
+      <button class="btn-secondary" onclick="goToPage(1)">← Back</button>
+      <button class="btn-primary" onclick="goToPage(3)">Next: Apply Loads →</button>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="page3">
+  <div class="page-card">
+    <div class="page-head">
+      <div class="kicker">Step 3 of 6</div>
+      <h2>Apply Loads — Smart Dimension</h2>
+      <p>Select a load type, click a reference anchor, then click where to place. Type the exact distance like SolidWorks.</p>
+    </div>
+    <div class="smart-status" id="smartStatus">
+      <span class="pulse-dot"></span>
+      <span id="smartStatusText">Select a load type, then click a reference point</span>
+      <button class="cancel-smart" onclick="cancelSmart()">✕ Cancel</button>
+    </div>
+    <div class="beam-config" style="grid-template-columns:340px 1fr">
+      <div class="config-panel">
+        <h3><span class="icon">🎯</span> Load Palette</h3>
+        <div class="load-palette">
+          <div class="load-type" data-load="point"><span class="icon">↓</span><span>Point Load</span><br><small>kN</small></div>
+          <div class="load-type" data-load="udl"><span class="icon">⌒⌒⌒</span><span>UDL</span><br><small>kN/m</small></div>
+          <div class="load-type" data-load="uvl"><span class="icon">◢</span><span>UVL</span><br><small>Triangular</small></div>
+          <div class="load-type" data-load="moment"><span class="icon">↻</span><span>Moment</span><br><small>kN·m (CW +)</small></div>
+        </div>
+        <h3 style="margin-top:22px"><span class="icon">📋</span> Applied Loads</h3>
+        <div class="load-list" id="loadList"><div class="empty"><div class="icon">📦</div>No loads yet.<br>Select a type above and click on the beam.</div></div>
+        <button class="btn-secondary" style="width:100%;margin-top:12px;font-size:11px" id="clearLoadsBtn">🗑️ Clear All Loads</button>
+      </div>
+      <div class="config-panel" style="padding:0;overflow:hidden"><div class="beam-canvas"><svg id="loadSvg" viewBox="0 0 800 300" class="plot-svg" style="cursor:crosshair"></svg></div></div>
+    </div>
+    <div class="page-nav">
+      <button class="btn-secondary" onclick="goToPage(2)">← Back</button>
+      <button class="btn-primary" id="solveBtn" onclick="solveAndGo()">⚡ Solve &amp; View Results →</button>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="page4">
+  <div class="page-head" style="margin-bottom:22px">
+    <div class="kicker">Step 4 of 6</div>
+    <h2>Analysis Results</h2>
+    <p>Support reactions, SFD, BMD (hogging plotted below axis) and full step-by-step solution.</p>
+  </div>
+  <div class="metrics">
+    <div class="metric"><span>Max Shear</span><strong id="mV">0</strong><small>kN</small></div>
+    <div class="metric"><span>Max Moment</span><strong id="mM">0</strong><small>kN·m</small></div>
+    <div class="metric"><span>Reactions</span><strong id="mR">0</strong><small>supports</small></div>
+  </div>
+  <div class="results-grid">
+    <div class="result-card full">
+      <h3>📊 Diagrams</h3>
+      <div class="diagram-tabs" id="dTabs">
+        <button class="active" data-dv="model">Beam Model</button>
+        <button data-dv="sfd">Shear Force (SFD)</button>
+        <button data-dv="bmd">Bending Moment (BMD)</button>
+      </div>
+      <svg id="resultSvg" viewBox="0 0 900 340" class="plot-svg"></svg>
+    </div>
+    <div class="result-card">
+      <h3>📐 Support Reactions</h3>
+      <table class="result-table" id="reactTable"><thead><tr><th>Support</th><th>x (m)</th><th>V (kN)</th><th>M (kN·m)</th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="result-card">
+      <h3>🔧 Free Body Diagram</h3>
+      <svg id="fbdSvg" viewBox="0 0 600 180" class="plot-svg"></svg>
+    </div>
+    <div class="result-card full">
+      <h3>📝 Step-by-Step Solution</h3>
+      <div id="solutionSteps"></div>
+    </div>
+  </div>
+  <div class="page-nav">
+    <button class="btn-secondary" onclick="goToPage(3)">← Modify Loads</button>
+    <button class="btn-primary" onclick="goToPage(5)">Continue: Learn →</button>
+  </div>
+</section>
+
+<section class="page" id="page5">
+  <div class="page-head" style="margin-bottom:22px">
+    <div class="kicker">Step 5 of 6</div>
+    <h2>Learn &amp; Watch</h2>
+    <p>Video lectures (click a thumbnail to play) and practice problems. The floating tutor answers in course-level technical language — type or speak with 🎤.</p>
+  </div>
+  <div class="results-grid">
+    <div class="result-card">
+      <h3>🎥 YouTube Tutorials</h3>
+      <div class="video-grid">
+        <div class="video-card">
+          <div class="video-frame thumb" data-yt="xzOP1IzG7Kg">
+            <img src="https://i.ytimg.com/vi/xzOP1IzG7Kg/hqdefault.jpg" alt="SFD BMD solved problems" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/xzOP1IzG7Kg/mqdefault.jpg'">
+            <span class="play-btn">▶</span><span class="thumb-tag">Solved Problems</span>
+          </div>
+          <div class="video-meta"><b>SFD &amp; BMD Solved Problems</b><small>Cantilever, simply supported &amp; overhanging beams</small><a href="https://www.youtube.com/watch?v=xzOP1IzG7Kg" target="_blank" rel="noopener">Watch on YouTube →</a></div>
+        </div>
+        <div class="video-card">
+          <div class="video-frame thumb" data-yt="EwXwaWKp6dA">
+            <img src="https://i.ytimg.com/vi/EwXwaWKp6dA/hqdefault.jpg" alt="UDL plus point load" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/EwXwaWKp6dA/mqdefault.jpg'">
+            <span class="play-btn">▶</span><span class="thumb-tag">Worked Example</span>
+          </div>
+          <div class="video-meta"><b>Simply Supported: UDL + Point Load</b><small>Reactions, SFD &amp; BMD calculations</small><a href="https://www.youtube.com/watch?v=EwXwaWKp6dA" target="_blank" rel="noopener">Watch on YouTube →</a></div>
+        </div>
+        <div class="video-card">
+          <div class="video-frame thumb" data-yt="kd13BRXoceI">
+            <img src="https://i.ytimg.com/vi/kd13BRXoceI/hqdefault.jpg" alt="Cantilever point and UDL" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/kd13BRXoceI/mqdefault.jpg'">
+            <span class="play-btn">▶</span><span class="thumb-tag">Cantilever</span>
+          </div>
+          <div class="video-meta"><b>Cantilever: Point + UDL</b><small>Support reactions, SFD &amp; BMD</small><a href="https://www.youtube.com/watch?v=kd13BRXoceI" target="_blank" rel="noopener">Watch on YouTube →</a></div>
+        </div>
+      </div>
+    </div>
+    <div class="result-card">
+      <h3>📚 Practice Problems</h3>
+      <div class="practice-grid">
+        <div class="practice-card"><span class="diff easy">Easy</span><h4>Central Point Load</h4><p>SS beam, L=6m, 20kN at midspan.</p><button class="btn-primary" style="width:100%;font-size:11px;padding:8px" onclick="loadPractice('p1')">Load</button></div>
+        <div class="practice-card"><span class="diff easy">Easy</span><h4>Full-Span UDL</h4><p>SS beam, L=6m, w=5kN/m.</p><button class="btn-primary" style="width:100%;font-size:11px;padding:8px" onclick="loadPractice('p2')">Load</button></div>
+        <div class="practice-card"><span class="diff medium">Medium</span><h4>Cantilever Tip</h4><p>Cantilever, L=4m, 10kN at free end.</p><button class="btn-primary" style="width:100%;font-size:11px;padding:8px" onclick="loadPractice('p3')">Load</button></div>
+        <div class="practice-card"><span class="diff medium">Medium</span><h4>UDL + Point Load</h4><p>SS, L=8m, UDL=3kN/m + 15kN at 5m.</p><button class="btn-primary" style="width:100%;font-size:11px;padding:8px" onclick="loadPractice('p4')">Load</button></div>
+        <div class="practice-card"><span class="diff hard">Hard</span><h4>Double Overhang</h4><p>L=10m, supports 2m &amp; 8m, UDL=4kN/m.</p><button class="btn-primary" style="width:100%;font-size:11px;padding:8px" onclick="loadPractice('p5')">Load</button></div>
+        <div class="practice-card"><span class="diff hard">Hard</span><h4>Triangular UVL</h4><p>SS, L=6m, UVL 0→12kN/m.</p><button class="btn-primary" style="width:100%;font-size:11px;padding:8px" onclick="loadPractice('p6')">Load</button></div>
+        <div class="practice-card"><span class="diff notebook">Notebook #1</span><h4>Your Cantilever</h4><p>L=2m, UDL 1.5kN/m + 2kN @0.5m from free end. (FA=5, MA=−6)</p><button class="btn-primary" style="width:100%;font-size:11px;padding:8px" onclick="loadPractice('p7')">Load</button></div>
+        <div class="practice-card"><span class="diff notebook">Notebook #2</span><h4>Your Overhang+Moment</h4><p>6m+1m, UDL 45kN/m over 4m, M=30 at 4m, P=37.5 tip. (RA=RB=108.75)</p><button class="btn-primary" style="width:100%;font-size:11px;padding:8px" onclick="loadPractice('p8')">Load</button></div>
+      </div>
+    </div>
+    <div class="result-card full">
+      <h3>🤖 Technical Doubt Solver</h3>
+      <p style="font-size:12.5px;color:var(--ink-2);line-height:1.7">The floating tutor answers in <b>proper engineering terminology</b> and references your solved model numerically. Tap 🎤 and speak — your question is transcribed into the chat and answered as text.</p>
+    </div>
+  </div>
+  <div class="page-nav">
+    <button class="btn-secondary" onclick="goToPage(4)">← Back to Results</button>
+    <button class="btn-primary" onclick="goToPage(6)">🏆 Continue: Quiz Time →</button>
+  </div>
+</section>
+
+<section class="page" id="page6">
+  <div class="page-head" style="margin-bottom:22px">
+    <div class="kicker">Step 6 of 6</div>
+    <h2>🏆 Quiz Time</h2>
+    <p>Questions generated from the problem YOU solved + core concepts. 5 minutes on the clock. Good luck!</p>
+  </div>
+  <div class="quiz-bar">
+    <span class="quiz-timer" id="quizTimer">⏱ 05:00</span>
+    <span style="font-size:11px;color:var(--muted);font-weight:600" id="quizMeta"></span>
+    <span class="quiz-score" id="quizScore"></span>
+    <button class="btn-secondary" style="padding:8px 16px;font-size:11px" onclick="retakeQuiz()">↻ Retake Quiz</button>
+  </div>
+  <div id="quizWrap"></div>
+  <div class="page-nav">
+    <button class="btn-secondary" onclick="goToPage(5)">← Back to Learn</button>
+    <button class="btn-primary" onclick="gradeQuiz()">✅ Submit Answers</button>
+  </div>
+</section>
+
+</div>
+
+<button class="chat-fab" id="chatFab" title="Ask the AI tutor">🤖<span class="fab-ping"></span></button>
+<div class="chat-panel" id="chatPanel">
+  <div class="cp-head">
+    <div class="ava">🤖</div>
+    <div><b>AI Beam Tutor</b><small>Online · technical mode</small></div>
+    <button class="cp-close" id="cpClose">✕</button>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="msg bot"><b>AI Tutor</b>This tutor addresses beam analysis at course level: support reactions by static equilibrium, shear and bending moment diagrams by the method of sections, sign conventions, standard load cases and deflection formulae. It also reads your solved model — request the <i>complete process</i> for a full numerical walkthrough. Use 🎤 to speak your question; it is transcribed and answered as text.</div>
+  </div>
+  <div class="chips" id="chips">
+    <button class="chip" data-q="Explain the complete process of solving this problem">Complete solution</button>
+    <button class="chip" data-q="How to take reactions from left end?">Moments about left support</button>
+    <button class="chip" data-q="What is bending moment diagram?">BMD definition</button>
+    <button class="chip" data-q="Explain the sign convention for hogging and sagging">Sign convention</button>
+    <button class="chip" data-q="What is point of contraflexure?">Contraflexure</button>
+  </div>
+  <div class="chat-input">
+    <button class="mic-btn" id="micBtn" title="Speak your question">🎤</button>
+    <input type="text" id="chatInput" placeholder="Speak or type your doubt…">
+    <button class="send-btn" id="sendBtn" title="Send">➤</button>
+  </div>
+  <div class="voice-hint">🎤 speak → your question is typed into the chat → answered as text</div>
+</div>
+
+<div class="toast" id="toast"><span class="toast-icon"></span><span class="toast-text"></span></div>
+
+<script>
+const S={method:'direct',beamType:'simple',L:6,supports:[],loads:[],current:null,diagramView:'model',smartMode:null,selectedLoadType:null,anchorRef:null,currentPage:1};
+const $=id=>document.getElementById(id);
+const fmt=(v,n=2)=>Number(v).toFixed(n);
+
+const COLLEGE='Sree Siddaganga Institute of Technology, Tumakuru';
+const DEPT='Department of Mechanical Engineering';
+const MEMBERS=[{n:'Siddesh M',u:'1SI25ME100'},{n:'Sudeep D N',u:'1SI25ME102'},{n:'Rahul',u:'1SI25ME082'},{n:'Likith T S',u:'',edit:true}];
+let likithUSN='';
+try{likithUSN=localStorage.getItem('beamlab_usn_likith')||'';}catch(e){}
+(function(){const inp=$('likithUsn');inp.value=likithUSN;inp.addEventListener('input',function(){likithUSN=this.value.toUpperCase();this.value=likithUSN;try{localStorage.setItem('beamlab_usn_likith',likithUSN);}catch(e){}});inp.addEventListener('blur',function(){this.value=likithUSN;});})();
+function memberUSN(m){return m.edit?(likithUSN||'—'):m.u;}
+function teamText(){return MEMBERS.map(function(m,i){return (i+1)+'. '+m.n+' — '+memberUSN(m);}).join('   ·   ');}
+
+function addRipple(e){const btn=e.currentTarget;if(!btn)return;const r=document.createElement('span');r.className='ripple';const rect=btn.getBoundingClientRect();const size=Math.max(rect.width,rect.height);r.style.width=r.style.height=size+'px';r.style.left=(e.clientX-rect.left-size/2)+'px';r.style.top=(e.clientY-rect.top-size/2)+'px';btn.appendChild(r);setTimeout(()=>r.remove(),600);}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.classList.contains('chip'))addRipple(e);});
+function showToast(msg,type){type=type||'success';const t=$('toast');t.querySelector('.toast-icon').textContent=type==='success'?'✅':'⚠️';t.querySelector('.toast-text').textContent=msg;t.className='toast show '+type;setTimeout(()=>t.classList.remove('show'),3200);}
+function successBurst(x,y){const colors=['#2563eb','#7c3aed','#0d9488','#d97706','#dc2626'];const b=document.createElement('div');b.className='burst';b.style.left=x+'px';b.style.top=y+'px';for(let i=0;i<24;i++){const p=document.createElement('div');p.className='burst-particle';const a=(Math.PI*2*i)/24,d=70+Math.random()*90;p.style.background=colors[i%colors.length];p.style.setProperty('--tx',Math.cos(a)*d+'px');p.style.setProperty('--ty',Math.sin(a)*d+'px');p.style.animationDelay=(Math.random()*0.12)+'s';b.appendChild(p);}document.body.appendChild(b);setTimeout(()=>b.remove(),1300);}
+function animateCounter(el,target,dec){dec=dec==null?2:dec;const dur=1200,t0=performance.now();function u(t){const p=Math.min((t-t0)/dur,1),e=1-Math.pow(1-p,3);el.textContent=(target*e).toFixed(dec);if(p<1)requestAnimationFrame(u);}requestAnimationFrame(u);}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function placer(minY,maxY){const B=[];return function(cx,cy,w,h){let y=cy;function hit(){for(let i=0;i<B.length;i++){const b=B[i];if(Math.abs(cx-b.x)<(w+b.w)/2&&Math.abs(y-b.y)<(h+b.h)/2)return true;}return false;}let g=0;while(hit()&&g<40){y-=h+4;if(y<minY)y=cy+(h+4)*(Math.floor(g/2)+1);g++;if(y>maxY)y=cy-(h+4)*g;}B.push({x:cx,y:y,w:w,h:h});return y;};}
+
+function goToPage(n){
+  if(n===S.currentPage)return;
+  const dir=n>S.currentPage?'left':'right';
+  const cur=$('page'+S.currentPage),nxt=$('page'+n);
+  cur.classList.add(dir==='left'?'exit-left':'exit-right');
+  setTimeout(function(){
+    cur.classList.remove('active','exit-left','exit-right');
+    nxt.classList.add('active');
+    S.currentPage=n;
+    document.querySelectorAll('.step').forEach(function(s,i){const pg=i+1;s.classList.toggle('active',pg===n);s.classList.toggle('done',pg<n);});
+    $('stepper').style.setProperty('--progress',(n/6*100)+'%');
+    window.scrollTo({top:0,behavior:'smooth'});
+    if(n===2){renderBeam();renderSupportsList();}
+    if(n===3)renderLoadScene();
+    if(n===6)ensureQuiz();
+  },300);
+}
+document.querySelectorAll('.step').forEach(s=>s.onclick=function(){goToPage(+s.dataset.page);});
+document.querySelectorAll('#methodGrid .sel-card').forEach(c=>{c.onclick=function(){document.querySelectorAll('#methodGrid .sel-card').forEach(x=>x.classList.remove('selected'));c.classList.add('selected');S.method=c.dataset.method;};});
+document.querySelectorAll('#beamGrid .sel-card').forEach(c=>{c.onclick=function(){document.querySelectorAll('#beamGrid .sel-card').forEach(x=>x.classList.remove('selected'));c.classList.add('selected');S.beamType=c.dataset.beam;resetSupports();renderBeam();renderSupportsList();showToast('Beam type: '+c.querySelector('h3').textContent);};});
+$('inputL').addEventListener('input',function(){const nL=Math.max(1,Math.min(50,+this.value||6));const oL=S.L;S.L=nL;S.supports.forEach(s=>{s.x=Math.min(nL-0.01,Math.max(0.01,s.x*(nL/oL)));});renderBeam();renderSupportsList();if(S.current)refreshAfterGeom();});
+function refreshAfterGeom(){try{S.current=solveBeam();renderResults();}catch(e){}}
+function resetSupports(){const L=S.L;if(S.beamType==='simple')S.supports=[{x:0,kind:'pin'},{x:L,kind:'roller'}];else if(S.beamType==='cantilever')S.supports=[{x:0,kind:'fixed'}];else if(S.beamType==='overhang')S.supports=[{x:L*0.2,kind:'pin'},{x:L*0.8,kind:'roller'}];else S.supports=[{x:0,kind:'pin'},{x:L,kind:'roller'}];}
+resetSupports();
+function renderSupportsList(){
+  const list=$('supportsList');list.innerHTML='';
+  S.supports.forEach(function(s,i){
+    const d=document.createElement('div');
+    d.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:end;margin:8px 0;padding:10px;background:var(--surface-2);border-radius:9px;border:1px solid var(--line);animation:fadeInUp .3s backwards;animation-delay:'+(i*0.05)+'s';
+    d.innerHTML='<div><label style="font-size:9px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.05em">Position (m)</label><input type="number" value="'+s.x.toFixed(2)+'" step="0.1" min="0" max="'+S.L+'" data-i="'+i+'" data-k="x"></div><div><label style="font-size:9px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.05em">Type</label><select data-i="'+i+'" data-k="kind"><option value="pin">Pin</option><option value="roller">Roller</option><option value="fixed">Fixed</option></select></div>';
+    d.querySelector('[data-k="kind"]').value=s.kind;
+    list.append(d);
+  });
+  list.querySelectorAll('input,select').forEach(el=>{el.onchange=function(){const i=+el.dataset.i,k=el.dataset.k;if(k==='x')S.supports[i].x=Math.max(0,Math.min(S.L,+el.value));else if(k==='kind')S.supports[i].kind=el.value;renderBeam();if(S.current)refreshAfterGeom();};});
+}
+function supportSymbol(x,yBase,s){
+  let o='';
+  if(s.kind==='fixed'){o+='<rect x="'+(x-6)+'" y="'+(yBase-28)+'" width="6" height="56" fill="#0d9488"/>';for(let j=-22;j<=22;j+=7)o+='<line x1="'+(x-6)+'" y1="'+(yBase+j)+'" x2="'+(x-14)+'" y2="'+(yBase+j+6)+'" stroke="#0d9488" stroke-width="1.2"/>';}
+  else{o+='<polygon points="'+(x-14)+','+(yBase+22)+' '+x+','+(yBase+5)+' '+(x+14)+','+(yBase+22)+'" fill="#ccfbf1" stroke="#0d9488" stroke-width="2.5"/>';if(s.kind==='roller'){o+='<circle cx="'+(x-7)+'" cy="'+(yBase+27)+'" r="3.5" fill="#fff" stroke="#0d9488" stroke-width="1.5"/><circle cx="'+(x+7)+'" cy="'+(yBase+27)+'" r="3.5" fill="#fff" stroke="#0d9488" stroke-width="1.5"/>';}}
+  return o;
+}
+let dragSup=null;
+function renderBeam(){
+  const svg=$('beamSvg');if(!svg)return;
+  const L=S.L,W=800,yBase=130,m=60,sc=(W-2*m)/L;
+  function X(x){return m+x*sc;}
+  let o='<style>@keyframes drawLine{to{stroke-dashoffset:0}}</style>';
+  for(let i=0;i<=10;i++){const x=m+i*(W-2*m)/10;o+='<line x1="'+x+'" y1="50" x2="'+x+'" y2="200" stroke="#f1f5f9" stroke-width="1"/><text x="'+x+'" y="248" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="600">'+fmt(L*i/10,1)+'m</text>';}
+  o+='<line x1="'+m+'" y1="'+yBase+'" x2="'+(W-m)+'" y2="'+yBase+'" stroke="#1e293b" stroke-width="7" stroke-linecap="round" style="stroke-dasharray:'+(W-2*m)+';stroke-dashoffset:'+(W-2*m)+';animation:drawLine 1s ease-out forwards"/>';
+  o+='<text x="'+m+'" y="40" fill="#64748b" font-size="10" font-weight="700">LEFT END (x=0)</text>';
+  o+='<text x="'+(W-m)+'" y="40" text-anchor="end" fill="#64748b" font-size="10" font-weight="700">RIGHT END (x='+fmt(L,2)+'m)</text>';
+  const placeBot=placer(yBase+30,yBase+56);
+  S.supports.forEach(function(s,i){
+    const x=X(s.x);
+    o+='<g class="support-grip" data-si="'+i+'" style="cursor:grab"><circle cx="'+x+'" cy="'+yBase+'" r="18" fill="transparent"/>'+supportSymbol(x,yBase,s)+'</g>';
+    o+='<circle cx="'+x+'" cy="'+(yBase-36)+'" r="11" fill="#2563eb" stroke="#fff" stroke-width="2"/><text x="'+x+'" y="'+(yBase-31)+'" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">'+(i+1)+'</text>';
+    const ty=placeBot(x,yBase+44,60,13);
+    o+='<text x="'+x+'" y="'+ty+'" text-anchor="middle" fill="#0d9488" font-size="10" font-weight="700">'+s.kind.toUpperCase()+'</text>';
+  });
+  const dimBase=yBase+66;
+  S.supports.forEach(function(s,i){
+    if(s.x>0.05){const x=X(s.x),dy=dimBase+i*20;
+      o+='<line x1="'+m+'" y1="'+dy+'" x2="'+x+'" y2="'+dy+'" stroke="#7c3aed" stroke-width="1.2"/>';
+      o+='<polygon points="'+m+','+(dy-4)+' '+m+','+(dy+4)+' '+(m+6)+','+dy+'" fill="#7c3aed"/>';
+      o+='<polygon points="'+x+','+(dy-4)+' '+x+','+(dy+4)+' '+(x-6)+','+dy+'" fill="#7c3aed"/>';
+      const tx=(m+x)/2;
+      o+='<rect x="'+(tx-28)+'" y="'+(dy-9)+'" width="56" height="18" rx="4" fill="#f3e8ff" stroke="#7c3aed"/>';
+      o+='<text x="'+tx+'" y="'+(dy+4)+'" text-anchor="middle" fill="#7c3aed" font-size="10" font-weight="750">'+fmt(s.x,2)+' m</text>';
+    }
+  });
+  const spanY=dimBase+S.supports.length*20+6;
+  o+='<line x1="'+m+'" y1="'+spanY+'" x2="'+(W-m)+'" y2="'+spanY+'" stroke="#64748b" stroke-width="1"/>';
+  o+='<polygon points="'+m+','+(spanY-4)+' '+m+','+(spanY+4)+' '+(m+6)+','+spanY+'" fill="#64748b"/>';
+  o+='<polygon points="'+(W-m)+','+(spanY-4)+' '+(W-m)+','+(spanY+4)+' '+(W-m-6)+','+spanY+'" fill="#64748b"/>';
+  o+='<rect x="'+(W/2-34)+'" y="'+(spanY-9)+'" width="68" height="18" rx="4" fill="#fff" stroke="#cbd5e1"/>';
+  o+='<text x="'+(W/2)+'" y="'+(spanY+4)+'" text-anchor="middle" fill="#334155" font-size="11" font-weight="750">L = '+fmt(L,2)+' m</text>';
+  svg.innerHTML=o;
+  svg.querySelectorAll('.support-grip').forEach(g=>{g.onpointerdown=function(e){e.preventDefault();dragSup={idx:+g.dataset.si};svg.setPointerCapture(e.pointerId);};});
+  svg.onpointermove=function(e){if(!dragSup)return;const rect=svg.getBoundingClientRect();const rel=(e.clientX-rect.left)/rect.width;let nx=(rel*W-m)/sc;nx=Math.max(0,Math.min(L,nx));nx=Math.round(nx*10)/10;if(e.shiftKey)nx=Math.round(nx*2)/2;S.supports[dragSup.idx].x=nx;renderBeam();renderSupportsList();if(S.current)refreshAfterGeom();};
+  svg.onpointerup=function(){dragSup=null;};
+}
+document.querySelectorAll('.load-type').forEach(el=>{
+  el.onclick=function(){
+    document.querySelectorAll('.load-type').forEach(x=>x.classList.remove('selected'));
+    el.classList.add('selected');
+    S.selectedLoadType=el.dataset.load;S.smartMode='placing';S.anchorRef=null;
+    $('smartStatus').classList.add('show');
+    $('smartStatusText').textContent='Load: '+el.dataset.load.toUpperCase()+' — Click a reference point (anchor) on the beam';
+    renderLoadScene();
+  };
+});
+function cancelSmart(){S.smartMode=null;S.selectedLoadType=null;S.anchorRef=null;document.querySelectorAll('.load-type').forEach(x=>x.classList.remove('selected'));$('smartStatus').classList.remove('show');removeDimPopup();renderLoadScene();}
+function removeDimPopup(){const p=document.querySelector('.dim-input-popup');if(p)p.remove();}
+function drawLoads(o,loads,X,yBase,withGrip,placeTop){
+  loads.forEach(function(ld,k){
+    const x=X(ld.x);
+    const anim='style="animation:loadDrop .5s var(--ease-spring) backwards;animation-delay:'+(k*0.06)+'s"';
+    if(ld.type==='point'){
+      o+='<g '+anim+'><line x1="'+x+'" y1="'+(yBase-58)+'" x2="'+x+'" y2="'+(yBase-8)+'" stroke="#dc2626" stroke-width="2.5"/><polygon points="'+(x-5)+','+(yBase-16)+' '+x+','+(yBase-8)+' '+(x+5)+','+(yBase-16)+'" fill="#dc2626"/>';
+      const ly=placeTop(x,yBase-72,66,18);
+      o+='<rect x="'+(x-33)+'" y="'+(ly-9)+'" width="66" height="18" rx="4" fill="#fee2e2" stroke="#dc2626"/><text x="'+x+'" y="'+(ly+4)+'" text-anchor="middle" fill="#dc2626" font-size="10" font-weight="750">P'+(k+1)+'='+fmt(ld.v,1)+'kN</text></g>';
+    }else if(ld.type==='udl'){
+      const xa=X(ld.x),xb=X(ld.x+ld.len),span=Math.max(1,xb-xa);
+      const n=Math.max(4,Math.min(20,Math.round(span/18))),aw=span/n;
+      o+='<g '+anim+'>';
+      for(let j=0;j<n;j++){const ax=xa+j*aw,bx=xa+(j+1)*aw,mx=(ax+bx)/2;o+='<path d="M '+ax+' '+(yBase-8)+' Q '+mx+' '+(yBase-46)+' '+bx+' '+(yBase-8)+'" fill="none" stroke="#2563eb" stroke-width="2"/>';}
+      o+='<line x1="'+xa+'" y1="'+(yBase-8)+'" x2="'+xb+'" y2="'+(yBase-8)+'" stroke="#2563eb" stroke-width="1.5"/>';
+      const ly=placeTop((xa+xb)/2,yBase-62,86,18);
+      o+='<rect x="'+((xa+xb)/2-43)+'" y="'+(ly-9)+'" width="86" height="18" rx="4" fill="#dbeafe" stroke="#2563eb"/><text x="'+((xa+xb)/2)+'" y="'+(ly+4)+'" text-anchor="middle" fill="#2563eb" font-size="10" font-weight="750">w='+fmt(ld.v,1)+' · '+fmt(ld.len,1)+'m</text></g>';
+    }else if(ld.type==='uvl'){
+      const xa=X(ld.x),xb=X(ld.x+ld.len);
+      o+='<g '+anim+'><path d="M '+xa+' '+(yBase-8)+' L '+xb+' '+(yBase-46)+' L '+xb+' '+(yBase-8)+' Z" fill="#fef3c7" fill-opacity=".45" stroke="#d97706" stroke-width="1.5"/>';
+      const ly=placeTop((xa+xb)/2,yBase-62,92,18);
+      o+='<rect x="'+((xa+xb)/2-46)+'" y="'+(ly-9)+'" width="92" height="18" rx="4" fill="#fef3c7" stroke="#d97706"/><text x="'+((xa+xb)/2)+'" y="'+(ly+4)+'" text-anchor="middle" fill="#d97706" font-size="10" font-weight="750">UVL '+fmt(ld.v,1)+' · '+fmt(ld.len,1)+'m</text></g>';
+    }else{
+      const dir=ld.v>=0?1:-1;
+      const d=dir>0?'M '+(x-18)+' '+(yBase-28)+' A 20 20 0 1 1 '+(x+18)+' '+(yBase-28):'M '+(x+18)+' '+(yBase-28)+' A 20 20 0 1 0 '+(x-18)+' '+(yBase-28);
+      o+='<g '+anim+'><path d="'+d+'" fill="none" stroke="#4f46e5" stroke-width="2.5"/><polygon points="'+(x+16)+','+(yBase-28)+' '+(x+22)+','+(yBase-30)+' '+(x+20)+','+(yBase-24)+'" fill="#4f46e5"/>';
+      const ly=placeTop(x,yBase-62,80,18);
+      o+='<rect x="'+(x-40)+'" y="'+(ly-9)+'" width="80" height="18" rx="4" fill="#e0e7ff" stroke="#4f46e5"/><text x="'+x+'" y="'+(ly+4)+'" text-anchor="middle" fill="#4f46e5" font-size="10" font-weight="750">M='+fmt(ld.v,1)+'kN·m</text></g>';
+    }
+    if(withGrip)o+='<circle cx="'+x+'" cy="'+(yBase-30)+'" r="14" fill="transparent" class="load-grip" data-li="'+k+'" style="cursor:pointer"/>';
+  });
+  o+='<style>@keyframes loadDrop{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:translateY(0)}}</style>';
+  return o;
+}
+function renderLoadScene(){
+  const svg=$('loadSvg');if(!svg)return;
+  const L=S.L,W=800,yBase=170,m=60,sc=(W-2*m)/L;
+  function X(x){return m+x*sc;}
+  let o='';
+  for(let i=0;i<=10;i++){const x=m+i*(W-2*m)/10;o+='<line x1="'+x+'" y1="40" x2="'+x+'" y2="250" stroke="#f1f5f9" stroke-width="1"/><text x="'+x+'" y="268" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="600">'+fmt(L*i/10,1)+'</text>';}
+  o+='<line x1="'+m+'" y1="'+yBase+'" x2="'+(W-m)+'" y2="'+yBase+'" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>';
+  const placeBot=placer(yBase+30,yBase+56);
+  S.supports.forEach(function(s,i){
+    const x=X(s.x);
+    o+=supportSymbol(x,yBase,s);
+    o+='<circle cx="'+x+'" cy="'+(yBase-36)+'" r="11" fill="#0d9488" stroke="#fff" stroke-width="2"/><text x="'+x+'" y="'+(yBase-31)+'" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">'+(i+1)+'</text>';
+    const ty=placeBot(x,yBase+44,60,13);
+    o+='<text x="'+x+'" y="'+ty+'" text-anchor="middle" fill="#0d9488" font-size="10" font-weight="700">'+s.kind.toUpperCase()+'</text>';
+  });
+  const placeTop=placer(46,yBase-14);
+  o=drawLoads(o,S.loads,X,yBase,true,placeTop);
+  if(S.smartMode==='placing'){
+    o+='<g class="anchor-point" data-ax="0" data-alabel="Left End"><circle cx="'+m+'" cy="'+yBase+'" r="16" fill="transparent"/><circle cx="'+m+'" cy="'+yBase+'" r="6" fill="#7c3aed" stroke="#fff" stroke-width="2" class="anchor-dot"/><circle cx="'+m+'" cy="'+yBase+'" r="12" fill="none" stroke="#7c3aed" stroke-width="2" stroke-dasharray="3 2" class="anchor-ring"/></g>';
+    o+='<g class="anchor-point" data-ax="'+L+'" data-alabel="Right End"><circle cx="'+(W-m)+'" cy="'+yBase+'" r="16" fill="transparent"/><circle cx="'+(W-m)+'" cy="'+yBase+'" r="6" fill="#7c3aed" stroke="#fff" stroke-width="2" class="anchor-dot"/><circle cx="'+(W-m)+'" cy="'+yBase+'" r="12" fill="none" stroke="#7c3aed" stroke-width="2" stroke-dasharray="3 2" class="anchor-ring"/></g>';
+    S.supports.forEach(function(s,i){const x=X(s.x);o+='<g class="anchor-point" data-ax="'+s.x+'" data-alabel="Support '+(i+1)+'"><circle cx="'+x+'" cy="'+yBase+'" r="16" fill="transparent"/><circle cx="'+x+'" cy="'+yBase+'" r="6" fill="#0d9488" stroke="#fff" stroke-width="2" class="anchor-dot"/><circle cx="'+x+'" cy="'+yBase+'" r="12" fill="none" stroke="#0d9488" stroke-width="2" stroke-dasharray="3 2" class="anchor-ring"/></g>';});
+  }
+  svg.innerHTML=o;
+  svg.querySelectorAll('.anchor-point').forEach(g=>{g.onclick=function(e){e.stopPropagation();S.anchorRef={x:+g.dataset.ax,label:g.dataset.alabel};$('smartStatusText').textContent='Reference: '+g.dataset.alabel+' (x='+fmt(+g.dataset.ax,2)+'m) — now click where to place the '+S.selectedLoadType;renderLoadScene();};});
+  svg.onclick=function(e){
+    if(S.smartMode!=='placing'||!S.anchorRef||!S.selectedLoadType)return;
+    const rect=svg.getBoundingClientRect();const rel=(e.clientX-rect.left)/rect.width;
+    let cx=(rel*W-m)/sc;cx=Math.max(0,Math.min(L,cx));cx=Math.round(cx*100)/100;
+    showDimPopup(e.clientX,e.clientY,cx);
+  };
+  svg.querySelectorAll('.load-grip').forEach(g=>{g.onclick=function(e){e.stopPropagation();if(confirm('Delete this load?')){S.loads.splice(+g.dataset.li,1);renderLoadScene();renderLoadList();if(S.current)refreshAfterGeom();showToast('Load removed','error');}};});
+}
+function showDimPopup(cx,cy,clickX){
+  removeDimPopup();
+  const p=document.createElement('div');p.className='dim-input-popup';
+  p.style.left=Math.max(8,Math.min(cx+10,window.innerWidth-260))+'px';
+  p.style.top=Math.max(8,Math.min(cy-10,window.innerHeight-320))+'px';
+  const dist=Math.abs(clickX-S.anchorRef.x);
+  const isD=(S.selectedLoadType==='udl'||S.selectedLoadType==='uvl');
+  p.innerHTML='<label>📏 Distance from '+S.anchorRef.label+'</label><input type="number" id="dimInput" step="0.1" min="0" value="'+fmt(dist,2)+'" autofocus>'
+    +(isD?'<label>📐 Load length (m)</label><input type="number" id="dimLen" step="0.1" min="0.1" value="2">':'')
+    +'<label>⚡ Magnitude '+(S.selectedLoadType==='point'?'(kN)':S.selectedLoadType==='udl'?'(kN/m)':S.selectedLoadType==='uvl'?'(kN/m peak)':'(kN·m, CW+)')+'</label><input type="number" id="dimMag" step="0.1" value="10">'
+    +'<div class="popup-actions"><button class="ok" onclick="confirmDim('+clickX+')">✓ Place Load</button><button class="cancel" onclick="removeDimPopup()">✕</button></div>';
+  document.body.append(p);
+  setTimeout(function(){const i=$('dimInput');if(i){i.focus();i.select();}},50);
+  p.onkeydown=function(e){if(e.key==='Enter')confirmDim(clickX);if(e.key==='Escape')removeDimPopup();};
+}
+function confirmDim(clickX){
+  const dist=+$('dimInput').value,mag=+$('dimMag').value;
+  if(isNaN(dist)||isNaN(mag)){showToast('Enter valid numbers','error');return;}
+  let ax=S.anchorRef.x<=clickX?S.anchorRef.x+dist:S.anchorRef.x-dist;
+  ax=Math.max(0,Math.min(S.L,ax));
+  const ld={type:S.selectedLoadType,x:ax,v:mag};
+  if(S.selectedLoadType==='udl'||S.selectedLoadType==='uvl'){ld.len=Math.min(+$('dimLen').value||2,S.L-ax);}
+  S.loads.push(ld);
+  removeDimPopup();cancelSmart();renderLoadScene();renderLoadList();
+  showToast('Load placed at x='+fmt(ax,2)+'m ✓');
+  successBurst(window.innerWidth/2,window.innerHeight/2);
+}
+function renderLoadList(){
+  const list=$('loadList');
+  if(!S.loads.length){list.innerHTML='<div class="empty"><div class="icon">📦</div>No loads yet.<br>Select a type above and click on the beam.</div>';return;}
+  list.innerHTML='';
+  S.loads.forEach(function(ld,i){
+    const d=document.createElement('div');d.className='load-item';d.style.animationDelay=(i*0.05)+'s';
+    const T={point:'POINT',udl:'UDL',uvl:'UVL',moment:'MOMENT'};
+    const desc=ld.type==='point'?fmt(ld.v,1)+' kN at x='+fmt(ld.x,2)+'m':ld.type==='udl'?fmt(ld.v,1)+' kN/m over '+fmt(ld.len,2)+'m from x='+fmt(ld.x,2)+'m':ld.type==='uvl'?'Peak '+fmt(ld.v,1)+' kN/m, '+fmt(ld.len,2)+'m from x='+fmt(ld.x,2)+'m':fmt(ld.v,1)+' kN·m (CW) at x='+fmt(ld.x,2)+'m';
+    d.innerHTML='<span class="badge '+ld.type+'">'+T[ld.type]+'</span><div class="info"><b>Load #'+(i+1)+'</b><small>'+desc+'</small></div><button class="del" data-del="'+i+'">×</button>';
+    list.append(d);
+  });
+  list.querySelectorAll('[data-del]').forEach(b=>b.onclick=function(e){e.stopPropagation();S.loads.splice(+b.dataset.del,1);renderLoadScene();renderLoadList();if(S.current)refreshAfterGeom();showToast('Load removed','error');});
+}
+$('clearLoadsBtn').onclick=function(){S.loads=[];renderLoadScene();renderLoadList();if(S.current)refreshAfterGeom();showToast('All loads cleared','error');};
+
+function solveBeam(){
+  const L=S.L,supports=S.supports.map(function(s){return Object.assign({},s);}),loads=S.loads.map(function(l){return Object.assign({},l);});
+  if(!supports.length)throw Error('Add at least one support.');
+  if(!loads.length)throw Error('Add at least one load to solve.');
+  const eqs=loads.map(function(ld){
+    if(ld.type==='point')return{t:'p',x:ld.x,v:ld.v,o:ld};
+    if(ld.type==='udl')return{t:'r',x:ld.x+ld.len/2,v:ld.v*ld.len,o:ld};
+    if(ld.type==='uvl')return{t:'r',x:ld.x+2*ld.len/3,v:ld.v*ld.len/2,o:ld};
+    if(ld.type==='moment')return{t:'m',x:ld.x,v:ld.v,o:ld};
+    return null;}).filter(Boolean);
+  const totalW=eqs.reduce(function(s,e){return e.t!=='m'?s+e.v:s;},0);
+  let reactions=[],beamInfo={};
+  if(S.beamType==='cantilever'){
+    const f=supports[0];
+    const M=eqs.reduce(function(s,e){return s+e.v*(e.t==='m'?1:(e.x-f.x));},0);
+    reactions=[{x:f.x,kind:'fixed',ry:totalW,m:M,label:'R₁ (Fixed)'}];
+    beamInfo.type='Cantilever';
+  }else{
+    if(supports.length<2)throw Error('Need 2 supports.');
+    const so=supports.slice().sort(function(a,b){return a.x-b.x;}),A=so[0],B=so[1],span=B.x-A.x;
+    if(span<0.01)throw Error('Supports too close.');
+    const mA=eqs.reduce(function(s,e){return s+e.v*(e.t==='m'?1:(e.x-A.x));},0);
+    const RB=mA/span,RA=totalW-RB;
+    reactions=[{x:A.x,kind:A.kind,ry:RA,m:0,label:'Rₐ ('+A.kind+')'},{x:B.x,kind:B.kind,ry:RB,m:0,label:'Rᵦ ('+B.kind+')'}];
+    beamInfo={type:S.beamType==='simple'?'Simply Supported':'Overhanging',A:A,B:B,span:span,momentAboutA:mA};
+  }
+  function sectionAt(x){
+    let V=0,M=0;
+    reactions.forEach(function(r){if(r.x<=x+1e-9){V+=r.ry;M+=r.ry*(x-r.x)-(r.m||0);}});
+    loads.forEach(function(ld){
+      if(ld.type==='point'&&ld.x<=x+1e-9){V-=ld.v;M-=ld.v*(x-ld.x);}
+      else if(ld.type==='udl'){const a=Math.max(0,Math.min(x,ld.x+ld.len)-ld.x);if(a>0){const W=ld.v*a;V-=W;M-=W*(x-(ld.x+a/2));}}
+      else if(ld.type==='uvl'){const a=Math.max(0,Math.min(x,ld.x+ld.len)-ld.x);if(a>0){const W=ld.v*a*a/(2*ld.len);V-=W;M-=W*(x-(ld.x+2*a/3));}}
+      else if(ld.type==='moment'&&ld.x<=x+1e-9){M+=ld.v;}
+    });
+    return{V:V,M:M};
+  }
+  const samples=[];for(let i=0;i<=200;i++){const x=L*i/200,a=sectionAt(x);samples.push({x:x,V:a.V,M:a.M});}
+  const maxV=samples.reduce(function(a,s){return Math.abs(s.V)>Math.abs(a.V)?s:a;},samples[0]);
+  const maxM=samples.reduce(function(a,s){return Math.abs(s.M)>Math.abs(a.M)?s:a;},samples[0]);
+  return{L:L,samples:samples,reactions:reactions,maxV:maxV,maxM:maxM,loads:loads,supports:supports,beamInfo:beamInfo,eqs:eqs,totalW:totalW,sectionAt:sectionAt};
+}
+function solveAndGo(){
+  const btn=$('solveBtn');btn.innerHTML='<span class="spinner"></span> Solving...';btn.disabled=true;
+  setTimeout(function(){
+    try{S.current=solveBeam();QUIZ_BUILT_FOR=null;renderResults();btn.innerHTML='⚡ Solve &amp; View Results →';btn.disabled=false;goToPage(4);showToast('Analysis complete — hogging ordinates plotted below the axis');successBurst(window.innerWidth/2,200);}
+    catch(e){btn.innerHTML='⚡ Solve &amp; View Results →';btn.disabled=false;showToast(e.message,'error');}
+  },600);
+}
+function renderResults(){
+  const c=S.current;if(!c)return;
+  animateCounter($('mV'),Math.abs(c.maxV.V),2);
+  animateCounter($('mM'),Math.abs(c.maxM.M),2);
+  animateCounter($('mR'),c.reactions.length,0);
+  $('reactTable').querySelector('tbody').innerHTML=c.reactions.map(function(r,i){return '<tr style="animation:fadeInUp .4s backwards;animation-delay:'+(i*0.1)+'s"><td><b>'+r.label+'</b></td><td>'+fmt(r.x,2)+'</td><td>'+fmt(r.ry,3)+'</td><td>'+fmt(r.m||0,3)+'</td></tr>';}).join('');
+  renderDiagram();renderFBD();renderSolution();
+}
+function renderDiagram(){
+  const svg=$('resultSvg'),c=S.current,view=S.diagramView;
+  if(!svg||!c)return;
+  const L=c.L,W=900,m=70,sc=(W-2*m)/L;
+  function X(x){return m+x*sc;}
+  let o='';
+  for(let i=0;i<=10;i++){const x=m+i*(W-2*m)/10;o+='<line x1="'+x+'" y1="36" x2="'+x+'" y2="236" stroke="#f1f5f9" stroke-width="1"/>';}
+  if(view==='model'){
+    const y=140;
+    o+='<line x1="'+m+'" y1="'+y+'" x2="'+(W-m)+'" y2="'+y+'" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>';
+    const placeTop=placer(20,y-14),placeBot=placer(y+34,y+96);
+    o=drawLoads(o,c.loads,X,y,false,placeTop);
+    c.reactions.forEach(function(r,i){
+      const xr=X(r.x);
+      if(r.kind==='fixed'){o+='<rect x="'+(xr-6)+'" y="'+(y-28)+'" width="6" height="56" fill="#0d9488"/>';for(let j=-22;j<=22;j+=7)o+='<line x1="'+(xr-6)+'" y1="'+(y+j)+'" x2="'+(xr-14)+'" y2="'+(y+j+6)+'" stroke="#0d9488" stroke-width="1.2"/>';}
+      else{o+='<polygon points="'+(xr-14)+','+(y+22)+' '+xr+','+(y+5)+' '+(xr+14)+','+(y+22)+'" fill="#ccfbf1" stroke="#0d9488" stroke-width="2.5"/>';if(r.kind==='roller'){o+='<circle cx="'+(xr-7)+'" cy="'+(y+27)+'" r="3.5" fill="#fff" stroke="#0d9488" stroke-width="1.5"/><circle cx="'+(xr+7)+'" cy="'+(y+27)+'" r="3.5" fill="#fff" stroke="#0d9488" stroke-width="1.5"/>';}}
+      const ry=r.ry,tipY=ry>=0?y+24:y+70;
+      o+='<line x1="'+xr+'" y1="'+(y+50)+'" x2="'+xr+'" y2="'+tipY+'" stroke="#0d9488" stroke-width="2"/>';
+      o+=ry>=0?'<polygon points="'+(xr-4)+','+(tipY+6)+' '+xr+','+tipY+' '+(xr+4)+','+(tipY+6)+'" fill="#0d9488"/>':'<polygon points="'+(xr-4)+','+(tipY-6)+' '+xr+','+tipY+' '+(xr+4)+','+(tipY-6)+'" fill="#0d9488"/>';
+      const ty=placeBot(xr,y+88,86,14);
+      o+='<text x="'+xr+'" y="'+ty+'" text-anchor="middle" fill="#0d9488" font-size="10" font-weight="750">R'+(i+1)+'='+fmt(r.ry,2)+'kN</text>';
+      if(Math.abs(r.m)>1e-4){const ty2=placeBot(xr,ty+15,86,13);o+='<text x="'+xr+'" y="'+ty2+'" text-anchor="middle" fill="#0d9488" font-size="9">M='+fmt(r.m,2)+'kN·m</text>';}
+    });
+  }else{
+    const key=view==='sfd'?'V':'M';
+    const vals=c.samples.map(function(s){return s[key];});
+    const maxA=Math.max.apply(null,vals.map(Math.abs).concat([1e-9]));
+    const yTop=44,yBot=224,yMid=134,fac=(yMid-yTop)/maxA;
+    function py(v){return yMid-v*fac;}
+    o+='<line x1="'+m+'" y1="'+yMid+'" x2="'+(W-m)+'" y2="'+yMid+'" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>';
+    o+='<text x="'+(m-10)+'" y="'+(yTop+4)+'" text-anchor="end" fill="#94a3b8" font-size="9.5" font-weight="700">+'+fmt(maxA,2)+'</text>';
+    o+='<text x="'+(m-10)+'" y="'+(yMid+3)+'" text-anchor="end" fill="#94a3b8" font-size="9.5" font-weight="700">0</text>';
+    o+='<text x="'+(m-10)+'" y="'+(yBot+4)+'" text-anchor="end" fill="#94a3b8" font-size="9.5" font-weight="700">−'+fmt(maxA,2)+'</text>';
+    let path='M'+X(c.samples[0].x)+' '+yMid;
+    c.samples.forEach(function(s){path+='L'+X(s.x)+' '+py(s[key]);});
+    path+='L'+X(c.samples[c.samples.length-1].x)+' '+yMid+'Z';
+    o+='<path d="'+path+'" fill="#2563eb" fill-opacity=".07"/>';
+    let run=[c.samples[0]],sign=Math.sign(c.samples[0][key])||1,pi=0;
+    function flush(){if(run.length<2)return;let d='M'+X(run[0].x)+' '+py(run[0][key]);run.slice(1).forEach(function(q){d+='L'+X(q.x)+' '+py(q[key]);});o+='<path d="'+d+'" fill="none" stroke="'+(sign>=0?'#2563eb':'#dc2626')+'" stroke-width="2.6" stroke-linecap="round"/>';pi++;}
+    for(let j=1;j<c.samples.length;j++){const q=c.samples[j],sg=Math.sign(q[key])||sign;if(sg!==sign){run.push(q);flush();run=[c.samples[j-1],q];sign=sg;}else run.push(q);}
+    flush();
+    const T={sfd:'SHEAR FORCE DIAGRAM (kN)',bmd:'BENDING MOMENT DIAGRAM (kN·m) — hogging below axis'};
+    o+='<text x="'+m+'" y="22" fill="#2563eb" font-size="12.5" font-weight="800">'+T[view]+'</text>';
+    const maxS=c.samples.reduce(function(a,s){return s[key]>a[key]?s:a;},c.samples[0]);
+    const minS=c.samples.reduce(function(a,s){return s[key]<a[key]?s:a;},c.samples[0]);
+    function exLab(sx,val,color,txt,kind){
+      const cx=X(sx),cy=py(val);
+      let ly= kind==='max' ? cy-16 : cy+26;
+      if(kind==='max'&&ly<48)ly=cy+26;
+      if(kind==='min'&&ly>236)ly=cy-16;
+      ly=Math.max(48,Math.min(238,ly));
+      const lx=Math.max(m+50,Math.min(W-m-50,cx));
+      return '<circle cx="'+cx+'" cy="'+cy+'" r="4.5" fill="#fff" stroke="'+color+'" stroke-width="2.5"/><text x="'+lx+'" y="'+ly+'" text-anchor="middle" fill="'+color+'" font-size="10" font-weight="750">'+txt+'</text>';
+    }
+    if(maxS[key]>1e-9)o+=exLab(maxS.x,maxS[key],'#2563eb','MAX '+fmt(maxS[key],2),'max');
+    if(minS[key]<-1e-9)o+=exLab(minS.x,minS[key],'#dc2626','MIN '+fmt(minS[key],2),'min');
+  }
+  o+='<line x1="'+m+'" y1="252" x2="'+(W-m)+'" y2="252" stroke="#94a3b8" stroke-width="1"/>';
+  for(let i=0;i<=5;i++){const x=m+i*(W-2*m)/5;o+='<text x="'+x+'" y="268" text-anchor="middle" fill="#64748b" font-size="10">'+fmt(L*i/5,2)+'m</text>';}
+  svg.innerHTML=o;
+}
+$('dTabs').querySelectorAll('button').forEach(b=>{b.onclick=function(){
+  $('dTabs').querySelectorAll('button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  S.diagramView=b.dataset.dv;
+  renderDiagram();
+};});
+function renderFBD(){
+  const svg=$('fbdSvg'),c=S.current;if(!svg||!c)return;
+  const L=c.L,W=600,yBase=80,m=50,sc=(W-2*m)/L;
+  function X(x){return m+x*sc;}
+  let o='<defs><marker id="rA" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L7 3L0 6Z" fill="#dc2626"/></marker><marker id="bA" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L7 3L0 6Z" fill="#0d9488"/></marker></defs>';
+  o+='<line x1="'+m+'" y1="'+yBase+'" x2="'+(W-m)+'" y2="'+yBase+'" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/>';
+  c.loads.forEach(function(ld,k){
+    if(ld.type==='point'){const x=X(ld.x);o+='<line x1="'+x+'" y1="30" x2="'+x+'" y2="'+(yBase-6)+'" stroke="#dc2626" stroke-width="2" marker-end="url(#rA)"/><text x="'+(x+7)+'" y="28" fill="#dc2626" font-size="10" font-weight="700">P'+(k+1)+'='+fmt(ld.v,1)+'</text>';}
+    else if(ld.type==='udl'){const xa=X(ld.x),xb=X(ld.x+ld.len),w=xb-xa;o+='<rect x="'+xa+'" y="'+(yBase-32)+'" width="'+w+'" height="26" fill="#dbeafe" stroke="#2563eb"/>';const n=Math.max(3,Math.round(w/20));for(let j=0;j<=n;j++){const xx=xa+j*w/n;o+='<line x1="'+xx+'" y1="'+(yBase-32)+'" x2="'+xx+'" y2="'+(yBase-6)+'" stroke="#2563eb" stroke-width="1" marker-end="url(#rA)"/>';}o+='<text x="'+((xa+xb)/2)+'" y="'+(yBase-38)+'" text-anchor="middle" fill="#2563eb" font-size="10" font-weight="700">w='+fmt(ld.v,1)+'</text>';}
+    else if(ld.type==='moment'){const x=X(ld.x);o+='<path d="M '+(x-14)+' '+(yBase-24)+' A 16 16 0 1 1 '+(x+12)+' '+(yBase-21)+'" fill="none" stroke="#4f46e5" stroke-width="2" marker-end="url(#rA)"/><text x="'+(x+16)+'" y="'+(yBase-30)+'" fill="#4f46e5" font-size="9" font-weight="700">M='+fmt(ld.v,1)+'</text>';}
+  });
+  c.reactions.forEach(function(r,i){
+    const x=X(r.x);
+    o+='<line x1="'+x+'" y1="'+(yBase+42)+'" x2="'+x+'" y2="'+(yBase+6)+'" stroke="#0d9488" stroke-width="2" marker-end="url(#bA)"/><text x="'+(x+7)+'" y="'+(yBase+58)+'" fill="#0d9488" font-size="10" font-weight="700">R'+(i+1)+'='+fmt(r.ry,2)+'</text>';
+    if(Math.abs(r.m)>1e-4){o+='<path d="M '+(x-14)+' '+(yBase+22)+' A 16 16 0 1 1 '+(x+12)+' '+(yBase+25)+'" fill="none" stroke="#0d9488" stroke-width="2" marker-end="url(#bA)"/><text x="'+(x+16)+'" y="'+(yBase+40)+'" fill="#0d9488" font-size="9" font-weight="700">M='+fmt(r.m,2)+'</text>';}
+  });
+  o+='<line x1="'+m+'" y1="155" x2="'+(W-m)+'" y2="155" stroke="#64748b" stroke-width="1"/><text x="'+(W/2)+'" y="170" text-anchor="middle" fill="#64748b" font-size="10" font-weight="600">L = '+fmt(L,2)+' m</text>';
+  svg.innerHTML=o;
+}
+function renderSolution(){
+  const c=S.current,out=$('solutionSteps');out.innerHTML='';
+  function push(t,d,f,i){const el=document.createElement('div');el.className='solution-block';el.style.animationDelay=(i*0.1)+'s';el.innerHTML='<h4>'+t+'</h4><p>'+d.replace(/\n/g,'<br>')+'</p><div class="formula">'+f.replace(/\n/g,'<br>')+'</div>';out.append(el);}
+  if(S.method==='direct'){
+    push('STEP 1 — Convert distributed loads to resultants','Replace each UDL/UVL with its resultant at its centroid.',
+      c.eqs.map(function(e,i){return e.t==='p'?'• P'+(i+1)+' = '+fmt(e.v,2)+' kN at x = '+fmt(e.x,2)+' m':e.t==='r'?(e.o.type==='udl'?'• UDL w = '+fmt(e.o.v,2)+' kN/m over '+fmt(e.o.len,2)+' m → W = '+fmt(e.v,2)+' kN at x = '+fmt(e.x,2)+' m':'• UVL peak = '+fmt(e.o.v,2)+' kN/m over '+fmt(e.o.len,2)+' m → W = '+fmt(e.v,2)+' kN at x = '+fmt(e.x,2)+' m'):'• Applied M = '+fmt(e.v,2)+' kN·m (CW) at x = '+fmt(e.x,2)+' m';}).join('\n')+'\n\nΣW (down) = '+fmt(c.totalW,3)+' kN',0);
+    if(c.beamInfo.A){
+      const A=c.beamInfo.A,B=c.beamInfo.B;
+      push('STEP 2 — ΣM about A to find Rᵦ','Take moments about A (x = '+fmt(A.x,2)+' m). Clockwise applied moments add.',
+        'Span AB = '+fmt(B.x-A.x,2)+' m\nΣM_A (loads) = '+fmt(c.beamInfo.momentAboutA,3)+' kN·m\nRᵦ × '+fmt(B.x-A.x,2)+' = '+fmt(c.beamInfo.momentAboutA,3)+'\nRᵦ = '+fmt(c.reactions[1].ry,3)+' kN',1);
+      push('STEP 3 — ΣFy = 0 to find Rₐ','Sum of vertical forces = 0.','Rₐ + '+fmt(c.reactions[1].ry,3)+' = '+fmt(c.totalW,3)+'\nRₐ = '+fmt(c.totalW-c.reactions[1].ry,3)+' kN',2);
+    }else{
+      const f=c.reactions[0];
+      push('STEP 2 — Vertical reaction','ΣFy = 0.','R = ΣW = '+fmt(f.ry,3)+' kN (up)',1);
+      push('STEP 3 — Fixed-end moment','ΣM about fixed support = 0. BMD at fixed end = −'+fmt(f.m,3)+' kN·m (hogging, BELOW axis).','M_fixed = '+fmt(f.m,3)+' kN·m',2);
+    }
+    push('STEP 4 — Build SFD & BMD (hogging below axis)','Cut at key sections; sum forces/moments to the left.',
+      '|V|max = '+fmt(Math.abs(c.maxV.V),3)+' kN at x ≈ '+fmt(c.maxV.x,2)+' m\n|M|max = '+fmt(Math.abs(c.maxM.M),3)+' kN·m at x ≈ '+fmt(c.maxM.x,2)+' m',3);
+  }else{
+    push('STEP 1 — Support reactions','From equilibrium.',c.reactions.map(function(r){return r.label+': V = '+fmt(r.ry,3)+' kN'+(Math.abs(r.m)>1e-4?', M = '+fmt(r.m,3)+' kN·m':'');}).join('\n'),0);
+    const xs=[];const seen={};
+    [0].concat(c.loads.filter(function(l){return l.type==='point';}).reduce(function(a,l){return a.concat([l.x-0.01,l.x+0.01]);},[]),c.loads.filter(function(l){return l.type==='udl'||l.type==='uvl';}).reduce(function(a,l){return a.concat([l.x,l.x+l.len]);},[]),c.reactions.map(function(r){return r.x;}),[c.L]).forEach(function(x){if(x>0.01&&x<c.L-0.01&&!seen[x.toFixed(3)]){seen[x.toFixed(3)]=1;xs.push(x);}});
+    xs.sort(function(a,b){return a-b;});
+    xs.slice(0,4).forEach(function(x,i){
+      const r=c.sectionAt(x);
+      push('SECTION '+(i+1)+' — cut at x = '+fmt(x,2)+' m','Forces to the LEFT of cut. Negative M = hogging (below axis).','V = '+fmt(r.V,3)+' kN\nM = '+fmt(r.M,3)+' kN·m',i+1);
+    });
+    push('FINAL — Max values','Evaluate all key points.','|V|max = '+fmt(Math.abs(c.maxV.V),3)+' kN at x = '+fmt(c.maxV.x,2)+' m\n|M|max = '+fmt(Math.abs(c.maxM.M),3)+' kN·m at x = '+fmt(c.maxM.x,2)+' m',6);
+  }
+}
+
+// ================= COLOURFUL A4 REPORT (PDF) =================
+function cleanSVG(inner){
+  return inner.replace(/<style[\s\S]*?<\/style>/g,'').replace(/\sstyle="[^"]*animation[^"]*"/g,'');
+}
+function grabDiagram(view){
+  const prev=S.diagramView;
+  S.diagramView=view;renderDiagram();
+  const inner=cleanSVG($('resultSvg').innerHTML);
+  S.diagramView=prev;renderDiagram();
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 340" width="100%">'+inner+'</svg>';
+}
+function reportSchematic(c){
+  const W=680,H=210,m=52,y=112,sc=(W-2*m)/c.L;
+  function X(x){return m+x*sc;}
+  function arrowDown(x,y1,y2,col,w){return '<line x1="'+x+'" y1="'+y1+'" x2="'+x+'" y2="'+y2+'" stroke="'+col+'" stroke-width="'+(w||1.6)+'"/><polygon points="'+(x-3.5)+','+(y2-6)+' '+x+','+y2+' '+(x+3.5)+','+(y2-6)+'" fill="'+col+'"/>';}
+  function label(x,y,t,col){return '<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="10" font-weight="700" fill="'+col+'">'+t+'</text>';}
+  let o='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 210" width="100%">';
+  o+='<rect x="0" y="0" width="680" height="210" fill="#ffffff"/>';
+  o+='<line x1="'+m+'" y1="'+y+'" x2="'+(W-m)+'" y2="'+y+'" stroke="#0f172a" stroke-width="4"/>';
+  c.loads.forEach(function(ld){
+    const x=X(ld.x);
+    if(ld.type==='point'){o+=arrowDown(x,y-52,y-6,'#dc2626');o+=label(x,y-58,'P='+fmt(ld.v,1)+' kN','#dc2626');}
+    else if(ld.type==='udl'){const xa=X(ld.x),xb=X(ld.x+ld.len);o+='<rect x="'+xa+'" y="'+(y-34)+'" width="'+(xb-xa)+'" height="28" fill="#eff6ff" stroke="#2563eb" stroke-width="1.2"/>';for(let j=0;j<=6;j++){const xx=xa+(xb-xa)*j/6;o+=arrowDown(xx,y-32,y-6,'#2563eb',1);}o+=label((xa+xb)/2,y-42,'w='+fmt(ld.v,1)+' kN/m','#2563eb');}
+    else if(ld.type==='uvl'){const xa=X(ld.x),xb=X(ld.x+ld.len);o+='<path d="M '+xa+' '+(y-6)+' L '+xb+' '+(y-40)+' L '+xb+' '+(y-6)+' Z" fill="#fffbeb" stroke="#d97706" stroke-width="1.2"/>';o+=label((xa+xb)/2,y-48,'UVL '+fmt(ld.v,1)+' kN/m','#d97706');}
+    else{o+='<path d="M '+(x-14)+' '+(y-30)+' A 15 15 0 1 1 '+(x+14)+' '+(y-30)+'" fill="none" stroke="#7c3aed" stroke-width="1.8"/>';o+=label(x,y-52,'M='+fmt(ld.v,1)+' kN·m','#7c3aed');}
+  });
+  c.reactions.forEach(function(r,i){
+    const x=X(r.x);
+    if(r.kind==='fixed'){o+='<rect x="'+(x-4)+'" y="'+(y-20)+'" width="4" height="40" fill="#0d9488"/>';for(let j=-16;j<=16;j+=6)o+='<line x1="'+(x-4)+'" y1="'+(y+j)+'" x2="'+(x-10)+'" y2="'+(y+j+5)+'" stroke="#0d9488" stroke-width="1"/>';}
+    else{o+='<polygon points="'+(x-10)+','+(y+16)+' '+x+','+(y+2)+' '+(x+10)+','+(y+16)+'" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.6"/>';if(r.kind==='roller'){o+='<circle cx="'+(x-5)+'" cy="'+(y+19)+'" r="2.6" fill="#fff" stroke="#0d9488"/><circle cx="'+(x+5)+'" cy="'+(y+19)+'" r="2.6" fill="#fff" stroke="#0d9488"/>';}}
+    o+=label(x,y+36,'R'+(i+1)+'='+fmt(r.ry,2)+' kN','#0f766e');
+  });
+  o+='<line x1="'+m+'" y1="'+(y+52)+'" x2="'+(W-m)+'" y2="'+(y+52)+'" stroke="#475569" stroke-width="1"/>';
+  o+='<line x1="'+m+'" y1="'+(y+47)+'" x2="'+m+'" y2="'+(y+57)+'" stroke="#475569" stroke-width="1"/>';
+  o+='<line x1="'+(W-m)+'" y1="'+(y+47)+'" x2="'+(W-m)+'" y2="'+(y+57)+'" stroke="#475569" stroke-width="1"/>';
+  o+='<text x="'+(W/2)+'" y="'+(y+66)+'" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">L = '+fmt(c.L,2)+' m</text>';
+  c.reactions.forEach(function(r){const x=X(r.x);o+='<line x1="'+x+'" y1="'+(y+46)+'" x2="'+x+'" y2="'+(y+56)+'" stroke="#475569" stroke-width="1"/>';o+='<text x="'+x+'" y="'+(y+44)+'" text-anchor="middle" font-size="9" fill="#475569">'+fmt(r.x,2)+'</text>';});
+  o+='</svg>';
+  return o;
+}
+function buildReport(){
+  const c=S.current;
+  if(!c){showToast('Solve the problem first','error');return;}
+  const sfdSVG=grabDiagram('sfd'),bmdSVG=grabDiagram('bmd');
+  const methodName=S.method==='direct'?'Direct (Equilibrium) Method':'Method of Sections';
+  const methodDesc=S.method==='direct'
+    ?'Direct (equilibrium) method: the two planar equilibrium equations ΣFy = 0 and ΣM = 0 are applied to the whole beam. Taking moments about one support eliminates its reaction, giving the other directly; vertical equilibrium then gives the first.'
+    :'Method of sections: reactions are first obtained from global equilibrium, then internal shear V(x) and bending moment M(x) are evaluated at successive cuts from the equilibrium of the left-hand segment.';
+  const stations=[];const seen={};
+  [0].concat(c.supports.map(s=>s.x),c.loads.reduce(function(a,l){return a.concat(l.type==='point'||l.type==='moment'?[l.x]:[l.x,l.x+l.len]);},[]),[c.L]).forEach(function(x){
+    const k=x.toFixed(3);if(!seen[k]&&x>=-1e-9&&x<=c.L+1e-9){seen[k]=1;stations.push(x);}
+  });
+  stations.sort(function(a,b){return a-b;});
+  const stationRows=stations.map(function(x){const r=c.sectionAt(x);return '<tr><td>'+fmt(x,2)+'</td><td>'+fmt(r.V,3)+'</td><td>'+fmt(r.M,3)+'</td></tr>';}).join('');
+  const loadRows=c.loads.map(function(ld,i){
+    const t=ld.type==='point'?'Point load':ld.type==='udl'?'UDL':ld.type==='uvl'?'UVL (triangular)':'Applied couple';
+    const mag=ld.type==='point'?fmt(ld.v,2)+' kN':ld.type==='udl'?fmt(ld.v,2)+' kN/m':ld.type==='uvl'?'0 → '+fmt(ld.v,2)+' kN/m':fmt(ld.v,2)+' kN·m (CW)';
+    const pos=ld.type==='udl'||ld.type==='uvl'?'x = '+fmt(ld.x,2)+' m to '+fmt(ld.x+ld.len,2)+' m':'x = '+fmt(ld.x,2)+' m';
+    return '<tr><td>'+(i+1)+'</td><td>'+t+'</td><td>'+mag+'</td><td>'+pos+'</td></tr>';
+  }).join('');
+  const supportRows=c.supports.map(function(s,i){return '<tr><td>'+(i+1)+'</td><td>'+s.kind.toUpperCase()+'</td><td>'+fmt(s.x,2)+'</td></tr>';}).join('');
+  const reactionRows=c.reactions.map(function(r,i){return '<tr><td>R'+(i+1)+' ('+r.kind+')</td><td>'+fmt(r.x,2)+'</td><td>'+fmt(r.ry,3)+'</td><td>'+fmt(r.m||0,3)+'</td></tr>';}).join('');
+  const teamRows=MEMBERS.map(function(m,i){return '<tr><td>'+(i+1)+'</td><td>'+m.n+'</td><td class="mono">'+memberUSN(m)+'</td></tr>';}).join('');
+  let steps='';
+  if(S.method==='direct'){
+    steps+='<div class="step"><h3>Step 1 — Replace distributed loads by resultants</h3><div class="eq">'+c.eqs.map(function(e,i){
+      if(e.t==='p')return 'P'+(i+1)+' = '+fmt(e.v,2)+' kN acting at x = '+fmt(e.x,2)+' m';
+      if(e.t==='r')return (e.o.type==='udl'?'UDL: W = '+fmt(e.o.v,2)+' x '+fmt(e.o.len,2)+' = '+fmt(e.v,2)+' kN at x = '+fmt(e.x,2)+' m':'UVL: W = 0.5 x '+fmt(e.o.v,2)+' x '+fmt(e.o.len,2)+' = '+fmt(e.v,2)+' kN at x = '+fmt(e.x,2)+' m');
+      return 'Applied couple M = '+fmt(e.v,2)+' kN·m at x = '+fmt(e.x,2)+' m';}).join('\n')+'\nTotal downward load  ΣW = '+fmt(c.totalW,3)+' kN</div></div>';
+    if(c.beamInfo.A){
+      const A=c.beamInfo.A,B=c.beamInfo.B;
+      steps+='<div class="step"><h3>Step 2 — Moment equilibrium about support A</h3><p>Taking moments about A (x = '+fmt(A.x,2)+' m) eliminates Rₐ:</p><div class="eq">ΣM_A = '+fmt(c.beamInfo.momentAboutA,3)+' kN·m\nRᵦ x '+fmt(c.beamInfo.span,2)+' m = '+fmt(c.beamInfo.momentAboutA,3)+' kN·m\nRᵦ = '+fmt(c.reactions[1].ry,3)+' kN (upward)</div></div>';
+      steps+='<div class="step"><h3>Step 3 — Vertical equilibrium</h3><div class="eq">ΣFy = 0 :  Rₐ + Rᵦ = ΣW\nRₐ = '+fmt(c.totalW,3)+' − '+fmt(c.reactions[1].ry,3)+' = '+fmt(c.reactions[0].ry,3)+' kN (upward)\nCheck: Rₐ + Rᵦ = '+fmt(c.reactions[0].ry+c.reactions[1].ry,3)+' kN = ΣW  ✓</div></div>';
+    }else{
+      steps+='<div class="step"><h3>Step 2 — Fixed-end reactions</h3><div class="eq">ΣFy = 0 :  R = ΣW = '+fmt(c.reactions[0].ry,3)+' kN (upward)\nΣM(fixed) = 0 :  M_fix = '+fmt(c.reactions[0].m,3)+' kN·m\nBMD ordinate at fixed end = −'+fmt(c.reactions[0].m,3)+' kN·m (hogging)</div></div>';
+    }
+  }else{
+    steps+='<div class="step"><h3>Step 1 — Support reactions from global equilibrium</h3><div class="eq">'+c.reactions.map(function(r){return r.label+':  V = '+fmt(r.ry,3)+' kN'+(Math.abs(r.m)>1e-4?',  M = '+fmt(r.m,3)+' kN·m':'');}).join('\n')+'</div></div>';
+  }
+  steps+='<div class="step"><h3>Step '+(S.method==='direct'?'4':'2')+' — Shear force and bending moment at key sections</h3><p>V(x) = ΣFy of forces left of the cut; M(x) = ΣM about the cut of the same forces. Negative M denotes hogging.</p><table><tr><th>Station x (m)</th><th>V (kN)</th><th>M (kN·m)</th></tr>'+stationRows+'</table></div>';
+  steps+='<div class="step"><h3>Step '+(S.method==='direct'?'5':'3')+' — Extreme values</h3><div class="eq">|V|max = '+fmt(Math.abs(c.maxV.V),3)+' kN   at x = '+fmt(c.maxV.x,2)+' m\n|M|max = '+fmt(Math.abs(c.maxM.M),3)+' kN·m   at x = '+fmt(c.maxM.x,2)+' m\nSagging positive (above axis); hogging negative (below axis).</div></div>';
+
+  const css='@page{size:A4;margin:13mm 12mm}'
+  +'*{box-sizing:border-box}'
+  +'body{font:12px/1.55 "Segoe UI",Arial,Helvetica,sans-serif;color:#1f2937;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+  +'.head{background:linear-gradient(135deg,#0f172a,#1d4ed8 55%,#7c3aed);color:#fff;border-radius:12px;padding:16px 20px;margin-bottom:14px;page-break-inside:avoid}'
+  +'.head .coll{font-size:15px;font-weight:800;letter-spacing:.03em}'
+  +'.head .dept{font-size:11px;opacity:.92;margin-top:2px}'
+  +'.head h1{font-size:17.5px;margin:9px 0 6px;color:#fff}'
+  +'.head .meta{font-size:10px;color:#dbeafe;margin-top:6px}'
+  +'.hbadge{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:20px;padding:2px 10px;font-size:9.5px;font-weight:700;margin:6px 6px 0 0}'
+  +'h2{font-size:12.5px;color:#1e3a8a;border-left:5px solid #2563eb;background:#eff6ff;padding:6px 10px;border-radius:0 6px 6px 0;margin:16px 0 8px;page-break-after:avoid;text-transform:uppercase;letter-spacing:.06em}'
+  +'h3{font-size:11.5px;color:#0f766e;margin:10px 0 5px;page-break-after:avoid}'
+  +'table{width:100%;border-collapse:separate;border-spacing:0;margin:8px 0;font-size:10.8px;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden}'
+  +'th{background:#2563eb;color:#fff;font-weight:700;padding:6px 8px;text-align:left}'
+  +'td{padding:5px 8px;border-top:1px solid #e2e8f0;text-align:left;vertical-align:top}'
+  +'tr:nth-child(even) td{background:#f1f5f9}'
+  +'.mono{font-family:Consolas,"Courier New",monospace}'
+  +'.eq{font-family:Consolas,"Courier New",monospace;background:#f0f9ff;border:1px solid #bae6fd;border-left:4px solid #0ea5e9;color:#0c4a6e;border-radius:6px;padding:8px 10px;white-space:pre-wrap;margin:6px 0;font-size:10.8px;line-height:1.7}'
+  +'.step{page-break-inside:avoid;margin:10px 0;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px}'
+  +'.step h3{margin-top:0}'
+  +'.fig{page-break-inside:avoid;margin:12px 0;text-align:center;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px}'
+  +'.fig svg{width:100%;height:auto;border:1px solid #e2e8f0;border-radius:6px;background:#fff}'
+  +'.cap{font-size:10px;color:#475569;margin-top:6px;font-style:italic}'
+  +'.cap b{color:#1d4ed8}'
+  +'.break{page-break-before:always}'
+  +'.avoid{page-break-inside:avoid}'
+  +'p{orphans:3;widows:3;margin:6px 0}'
+  +'.badge{display:inline-block;background:#dcfce7;color:#15803d;border:1px solid #86efac;border-radius:20px;padding:2px 10px;font-size:9.5px;font-weight:800}'
+  +'.badge.blue{background:#dbeafe;color:#1d4ed8;border-color:#93c5fd}'
+  +'.badge.pur{background:#f3e8ff;color:#7c3aed;border-color:#d8b4fe}'
+  +'.sumgrid{display:flex;gap:10px;margin:12px 0}'
+  +'.sumcard{flex:1;border-radius:10px;padding:10px 12px;color:#fff;page-break-inside:avoid}'
+  +'.sumcard.cv{background:linear-gradient(135deg,#dc2626,#f97316)}'
+  +'.sumcard.cm{background:linear-gradient(135deg,#2563eb,#7c3aed)}'
+  +'.sumcard.cr{background:linear-gradient(135deg,#0d9488,#059669)}'
+  +'.sumcard .t{font-size:8.5px;text-transform:uppercase;letter-spacing:.09em;opacity:.92;font-weight:800}'
+  +'.sumcard .v2{font-size:17px;font-weight:800;margin-top:3px}'
+  +'.sumcard .s{font-size:9.5px;opacity:.92}'
+  +'.sig{margin-top:26px;display:flex;justify-content:space-between;font-size:10.5px;color:#475569;border-top:2px solid #2563eb;padding-top:8px;page-break-inside:avoid}';
+
+  const html='<!doctype html><html><head><meta charset="utf-8"><title>Beam Analysis Report</title><style>'+css+'</style></head><body>'
+  +'<div class="head"><div class="coll">'+COLLEGE.toUpperCase()+'</div><div class="dept">'+DEPT+'</div>'
+  +'<h1>BEAM ANALYSIS REPORT — SUPPORT REACTIONS, SHEAR FORCE &amp; BENDING MOMENT</h1>'
+  +'<div><span class="hbadge">Method: '+methodName+'</span><span class="hbadge">Beam: '+c.beamInfo.type+'</span><span class="hbadge">Span L = '+fmt(c.L,2)+' m</span><span class="hbadge">Loads: '+c.loads.length+'</span></div>'
+  +'<div class="meta">Generated by Beam Solver · '+new Date().toLocaleString()+'</div></div>'
+  +'<table class="avoid"><tr><th style="width:8%">#</th><th>Submitted by</th><th style="width:30%">USN</th></tr>'+teamRows+'</table>'
+  +'<h2>1. Problem Definition</h2>'
+  +'<p>Beam type: <span class="badge blue">'+c.beamInfo.type+'</span> &nbsp; Overall span: <span class="badge">L = '+fmt(c.L,2)+' m</span> &nbsp; Supports: <span class="badge pur">'+c.supports.length+'</span> &nbsp; The beam carries the loading tabulated below; support reactions, the shear force diagram (SFD) and the bending moment diagram (BMD) are determined.</p>'
+  +'<div class="avoid"><h3>1.1 Supports</h3><table><tr><th style="width:8%">#</th><th>Type</th><th>Position from left end (m)</th></tr>'+supportRows+'</table></div>'
+  +'<div class="avoid"><h3>1.2 Applied loading</h3><table><tr><th style="width:8%">#</th><th>Type</th><th>Magnitude</th><th>Position</th></tr>'+loadRows+'</table></div>'
+  +'<div class="fig">'+reportSchematic(c)+'<div class="cap"><b>Fig. 1</b> — Beam schematic with applied loads and computed support reactions</div></div>'
+  +'<h2>2. Method of Analysis</h2><p>'+methodDesc+'</p>'
+  +'<div class="break"></div>'
+  +'<h2>3. Step-by-Step Solution</h2>'+steps
+  +'<h2>4. Support Reactions (Results)</h2>'
+  +'<table class="avoid"><tr><th>Reaction</th><th>Position x (m)</th><th>Vertical force (kN)</th><th>Moment (kN·m)</th></tr>'+reactionRows+'</table>'
+  +'<div class="break"></div>'
+  +'<h2>5. Shear Force and Bending Moment Diagrams</h2>'
+  +'<div class="fig">'+sfdSVG+'<div class="cap"><b>Fig. 2</b> — Shear Force Diagram (kN). Positive ordinates above the reference axis.</div></div>'
+  +'<div class="fig">'+bmdSVG+'<div class="cap"><b>Fig. 3</b> — Bending Moment Diagram (kN·m). Sagging positive (above axis), hogging negative (below axis).</div></div>'
+  +'<h2>6. Summary of Results</h2>'
+  +'<div class="sumgrid">'
+  +'<div class="sumcard cv"><div class="t">Max Shear |V|</div><div class="v2">'+fmt(Math.abs(c.maxV.V),2)+' kN</div><div class="s">at x = '+fmt(c.maxV.x,2)+' m</div></div>'
+  +'<div class="sumcard cm"><div class="t">Max Moment |M|</div><div class="v2">'+fmt(Math.abs(c.maxM.M),2)+' kN·m</div><div class="s">at x = '+fmt(c.maxM.x,2)+' m</div></div>'
+  +'<div class="sumcard cr"><div class="t">Reactions</div><div class="v2">'+c.reactions.length+' supports</div><div class="s">'+c.reactions.map(function(r,i){return 'R'+(i+1)+'='+fmt(r.ry,1);}).join(', ')+' kN</div></div>'
+  +'</div>'
+  +'<div class="sig"><span>Prepared by: '+MEMBERS.map(function(m){return m.n;}).join(', ')+'</span><span>Beam Solver · '+COLLEGE+'</span></div>'
+  +'</body></html>';
+
+  const frame=document.createElement('iframe');
+  frame.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+  document.body.appendChild(frame);
+  const doc=frame.contentWindow.document;
+  doc.open();doc.write(html);doc.close();
+  setTimeout(function(){
+    frame.contentWindow.focus();
+    frame.contentWindow.print();
+    setTimeout(function(){frame.remove();},1200);
+  },450);
+  showToast('Colour report ready — choose "Save as PDF"');
+}
+$('pdfBtn').onclick=buildReport;
+
+function loadPractice(p){
+  S.loads=[];
+  if(p==='p1'){S.beamType='simple';S.L=6;S.supports=[{x:0,kind:'pin'},{x:6,kind:'roller'}];S.loads=[{type:'point',x:3,v:20}];}
+  else if(p==='p2'){S.beamType='simple';S.L=6;S.supports=[{x:0,kind:'pin'},{x:6,kind:'roller'}];S.loads=[{type:'udl',x:0,v:5,len:6}];}
+  else if(p==='p3'){S.beamType='cantilever';S.L=4;S.supports=[{x:0,kind:'fixed'}];S.loads=[{type:'point',x:4,v:10}];}
+  else if(p==='p4'){S.beamType='simple';S.L=8;S.supports=[{x:0,kind:'pin'},{x:8,kind:'roller'}];S.loads=[{type:'udl',x:0,v:3,len:8},{type:'point',x:5,v:15}];}
+  else if(p==='p5'){S.beamType='overhang';S.L=10;S.supports=[{x:2,kind:'pin'},{x:8,kind:'roller'}];S.loads=[{type:'udl',x:0,v:4,len:10}];}
+  else if(p==='p6'){S.beamType='simple';S.L=6;S.supports=[{x:0,kind:'pin'},{x:6,kind:'roller'}];S.loads=[{type:'uvl',x:0,v:12,len:6}];}
+  else if(p==='p7'){S.beamType='cantilever';S.L=2;S.supports=[{x:0,kind:'fixed'}];S.loads=[{type:'udl',x:0,v:1.5,len:2},{type:'point',x:1.5,v:2}];}
+  else if(p==='p8'){S.beamType='overhang';S.L=7;S.supports=[{x:0,kind:'pin'},{x:6,kind:'roller'}];S.loads=[{type:'udl',x:0,v:45,len:4},{type:'moment',x:4,v:30},{type:'point',x:7,v:37.5}];}
+  $('inputL').value=S.L;
+  document.querySelectorAll('#beamGrid .sel-card').forEach(c=>c.classList.toggle('selected',c.dataset.beam===S.beamType));
+  goToPage(4);
+  try{S.current=solveBeam();QUIZ_BUILT_FOR=null;renderResults();showToast('Problem loaded — compare with your notebook ✓');}catch(e){showToast(e.message,'error');}
+}
+
+// ================= QUIZ =================
+let QUIZ=[],QUIZ_BUILT_FOR=null,quizTimerInt=null,quizSeconds=300,quizDone=false;
+const CONCEPTS=[
+  {q:'For a simply supported beam of span L carrying a UDL w over the full span, the maximum bending moment is:',opts:['wL²/8 at midspan','wL²/2 at the supports','wL/2 at midspan','wL²/12 at midspan'],ai:0,exp:'M_max = wL²/8 occurs at midspan where SF = 0.'},
+  {q:'The bending moment diagram of a cantilever with a point load at the free end is:',opts:['A triangle with maximum at the fixed end','A parabola with maximum at midspan','A rectangle','Zero everywhere'],ai:0,exp:'M grows linearly from 0 at the free end to −PL at the fixed end (hogging).'},
+  {q:'At a section where the shear force changes sign (passes through zero), the bending moment is:',opts:['Maximum or minimum','Always zero','Always negative','Unchanged'],ai:0,exp:'dM/dx = V, so V = 0 marks an extremum of M.'},
+  {q:'A point of contraflexure in a beam is a point where:',opts:['BM is zero and changes sign','SF is maximum','BM is maximum','Deflection is zero'],ai:0,exp:'It is the sagging↔hogging transition point (common in overhanging beams).'},
+  {q:'An applied clockwise couple at a section causes:',opts:['A sudden jump in BMD only, no change in SFD','A jump in SFD only','Jumps in both SFD and BMD','No effect on either'],ai:0,exp:'Couples add a step in the moment diagram; shear is unaffected.'},
+  {q:'The relationship between shear force V and bending moment M is:',opts:['dM/dx = V','dV/dx = M','M = ∫V·dx always zero','V = M/x'],ai:0,exp:'Slope of the BMD equals the shear force at that section.'},
+  {q:'For an overhanging beam, the bending moment over the support adjacent to the overhang is usually:',opts:['Hogging (negative)','Sagging (positive)','Zero','Equal to the midspan moment'],ai:0,exp:'The overhang load produces a hogging moment over the near support.'},
+  {q:'The area of the shear force diagram between two sections equals:',opts:['The change in bending moment between them','The total load','The deflection','The slope of the load diagram'],ai:0,exp:'ΔM = ∫V dx between the sections.'}
+];
+function mkNum(q,correct,unit,exp){
+  const c=+correct;const set=[c];
+  const cands=[c*1.2,c*0.75,c+(Math.abs(c)>1?c*0.3:1),-c,c*0.5,c+7.3];
+  for(let i=0;i<cands.length;i++){const r=+cands[i].toFixed(2);let dup=false;for(let j=0;j<set.length;j++)if(Math.abs(set[j]-r)<1e-9)dup=true;if(!dup)set.push(r);if(set.length===4)break;}
+  while(set.length<4)set.push(+(set[set.length-1]+3.7).toFixed(2));
+  const opts=shuffle(set.map(function(v){return fmt(v,2)+' '+unit;}));
+  return{q:q,opts:opts,ai:opts.indexOf(fmt(c,2)+' '+unit),exp:exp,tag:'num'};
+}
+function buildQuiz(){
+  QUIZ=[];
+  if(S.current){
+    const c=S.current;
+    QUIZ.push(mkNum('For YOUR solved beam, the vertical reaction Rₐ equals:',c.reactions[0].ry,'kN','From ΣM about the other support (Direct Method).'));
+    QUIZ.push(mkNum('The maximum absolute bending moment in YOUR beam is:',Math.abs(c.maxM.M),'kN·m','Read from the peak of the BMD.'));
+    QUIZ.push(mkNum('The maximum absolute shear force in YOUR beam is:',Math.abs(c.maxV.V),'kN','Read from the peak of the SFD.'));
+    if(S.beamType==='cantilever')QUIZ.push({q:'The BMD of YOUR cantilever beam is:',opts:['Entirely hogging (negative, below axis)','Entirely sagging (positive)','Zero everywhere','Half positive, half negative'],ai:0,exp:'Cantilevers with downward loads hog throughout → BMD below the axis.',tag:'num'});
+    else QUIZ.push({q:'In YOUR beam, the BMD value at a simple support (pin/roller) at the beam END is:',opts:['Zero','Maximum','Equal to the reaction','Always negative'],ai:0,exp:'End simple supports carry no moment → M = 0 there.',tag:'num'});
+  }
+  const pool=shuffle(CONCEPTS.slice());
+  while(QUIZ.length<6&&pool.length)QUIZ.push(Object.assign({tag:'con'},pool.pop()));
+  shuffle(QUIZ);
+  QUIZ_BUILT_FOR=S.current;
+}
+function ensureQuiz(){if(!QUIZ.length||QUIZ_BUILT_FOR!==S.current){buildQuiz();renderQuiz();}}
+function retakeQuiz(){buildQuiz();renderQuiz();showToast('New quiz generated');}
+function renderQuiz(){
+  quizDone=false;clearInterval(quizTimerInt);quizSeconds=300;
+  $('quizScore').textContent='';$('quizScore').className='quiz-score';
+  $('quizMeta').textContent=QUIZ.length+' questions · generated from your solved problem + concepts';
+  const wrap=$('quizWrap');wrap.innerHTML='';
+  QUIZ.forEach(function(q,i){
+    const d=document.createElement('div');d.className='quiz-q';d.style.animationDelay=(i*0.08)+'s';
+    d.innerHTML='<span class="qtag '+(q.tag==='num'?'num':'con')+'">'+(q.tag==='num'?'From your problem':'Concept')+'</span><h4>Q'+(i+1)+'. '+q.q+'</h4>'+
+      q.opts.map(function(op,j){return '<label class="quiz-opt" data-q="'+i+'" data-o="'+j+'"><input type="radio" name="q'+i+'" value="'+j+'"><span>'+op+'</span></label>';}).join('')+
+      '<div class="quiz-exp" id="exp'+i+'">💡 '+q.exp+'</div>';
+    wrap.append(d);
+  });
+  startQuizTimer();
+}
+function startQuizTimer(){
+  clearInterval(quizTimerInt);
+  function tick(){
+    const mm=String(Math.floor(Math.max(0,quizSeconds)/60)).padStart(2,'0'),ss=String(Math.max(0,quizSeconds)%60).padStart(2,'0');
+    const t=$('quizTimer');t.textContent='⏱ '+mm+':'+ss;
+    t.classList.toggle('low',quizSeconds<=30);
+    if(quizSeconds<=0){clearInterval(quizTimerInt);gradeQuiz(true);}
+    quizSeconds--;
+  }
+  tick();
+  quizTimerInt=setInterval(tick,1000);
+}
+function gradeQuiz(auto){
+  if(quizDone)return;
+  quizDone=true;clearInterval(quizTimerInt);
+  let score=0;
+  QUIZ.forEach(function(q,i){
+    const sel=document.querySelector('input[name="q'+i+'"]:checked');
+    const selIdx=sel?+sel.value:-1;
+    if(selIdx===q.ai)score++;
+    document.querySelectorAll('.quiz-opt[data-q="'+i+'"]').forEach(function(lb){
+      const oi=+lb.dataset.o;
+      if(oi===q.ai){lb.classList.add('correct');lb.insertAdjacentHTML('beforeend','<span class="mark">✓</span>');}
+      else if(oi===selIdx){lb.classList.add('wrong');lb.insertAdjacentHTML('beforeend','<span class="mark">✗</span>');}
+    });
+    $('exp'+i).classList.add('show');
+  });
+  const pct=Math.round(score/QUIZ.length*100);
+  const sc=$('quizScore');
+  sc.textContent='Score: '+score+'/'+QUIZ.length+' ('+pct+'%)'+(pct>=60?' 🎉':' 📚');
+  sc.className='quiz-score '+(pct>=60?'pass':'fail');
+  if(pct>=60){successBurst(window.innerWidth/2,220);showToast('Quiz passed: '+score+'/'+QUIZ.length+' correct');}
+  else showToast(auto?'Time up. Score '+score+'/'+QUIZ.length:'Score '+score+'/'+QUIZ.length+' — review the explanations','error');
+}
+
+// ================= VIDEO THUMBNAILS =================
+document.querySelectorAll('.video-frame.thumb').forEach(function(t){
+  t.addEventListener('click',function(){
+    const id=t.dataset.yt;
+    t.classList.remove('thumb');
+    t.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0" title="YouTube video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+  });
+});
+
+// ================= TECHNICAL TUTOR =================
+function normQ(q){
+  let s=' '+q.toLowerCase().replace(/[?.,!;:'"]+/g,' ')+' ';
+  s=s.replace(/\bmovement\b/g,'moment')
+     .replace(/\bshearing\b/g,'shear')
+     .replace(/\bcontra\s+flexure\b/g,'contraflexure')
+     .replace(/\bb\s*m\b/g,'bending moment')
+     .replace(/\bbm\b/g,'bending moment')
+     .replace(/\bs\s*f\b/g,'shear force')
+     .replace(/\bsf\b/g,'shear force')
+     .replace(/\bss\b/g,'simply supported')
+     .replace(/\bdiagrams\b/g,'diagram')
+     .replace(/\breactions\b/g,'reaction')
+     .replace(/\bmoments\b/g,'moment')
+     .replace(/\bforces\b/g,'force')
+     .replace(/\bloads\b/g,'load');
+  return s;
+}
+function noSolve(){return 'No solved model is currently loaded. Configure the beam (Step 2), apply loading (Step 3) and solve (Step 4); the tutor will then reference your actual reactions and section values numerically. Concept queries — sign convention, UDL/UVL resultants, contraflexure, deflection formulae — can be answered at any time.';}
+function eqList(){const c=S.current;return c.eqs.map(function(e,i){
+  if(e.t==='p')return 'P'+(i+1)+' = '+fmt(e.v,2)+' kN at x = '+fmt(e.x,2)+' m';
+  if(e.t==='r')return (e.o.type==='udl'?'UDL w = '+fmt(e.o.v,2)+' kN/m over '+fmt(e.o.len,2)+' m → W = '+fmt(e.v,2)+' kN at centroid x = '+fmt(e.x,2)+' m':'UVL peak '+fmt(e.o.v,2)+' kN/m over '+fmt(e.o.len,2)+' m → W = '+fmt(e.v,2)+' kN at x = '+fmt(e.x,2)+' m');
+  return 'Applied couple M = '+fmt(e.v,2)+' kN·m (CW) at x = '+fmt(e.x,2)+' m';}).join('<br>');}
+function walkthrough(){
+  const c=S.current;if(!c)return noSolve();
+  let o='<b>Complete solution — '+c.beamInfo.type+', L = '+fmt(c.L,2)+' m</b><br><br>';
+  o+='<b>1. Load resultants.</b> Each distributed load is replaced by its statically equivalent concentrated load at the centroid of the loaded region:<br>'+eqList()+'<br>ΣW = '+fmt(c.totalW,2)+' kN (downward).<br><br>';
+  if(c.beamInfo.A){
+    o+='<b>2. Support reactions.</b> Taking moments about A (x = '+fmt(c.beamInfo.A.x,2)+' m) eliminates Rₐ, since its line of action passes through the moment centre: ΣM_A = '+fmt(c.beamInfo.momentAboutA,2)+' kN·m = Rᵦ × '+fmt(c.beamInfo.span,2)+' m → Rᵦ = '+fmt(c.reactions[1].ry,2)+' kN. Vertical equilibrium ΣFy = 0 then gives Rₐ = '+fmt(c.totalW,2)+' − '+fmt(c.reactions[1].ry,2)+' = '+fmt(c.reactions[0].ry,2)+' kN. Check: ΣR = ΣW.<br><br>';
+  }else{
+    o+='<b>2. Fixed-end reactions.</b> ΣFy = 0 → R = '+fmt(c.reactions[0].ry,2)+' kN (upward). ΣM about the fixed end → M_fix = '+fmt(c.reactions[0].m,2)+' kN·m; the corresponding BMD ordinate is −'+fmt(c.reactions[0].m,2)+' kN·m (hogging).<br><br>';
+  }
+  o+='<b>3. Shear force diagram.</b> V(x) = algebraic sum of transverse forces left of the section: commence at +'+fmt(c.reactions[0].ry,2)+' kN; concentrated loads introduce steps equal to their magnitude, a UDL a linear gradient of intensity −w, and reactions upward steps. Closure to zero at the right end verifies equilibrium. |V|max = '+fmt(Math.abs(c.maxV.V),2)+' kN at x = '+fmt(c.maxV.x,2)+' m.<br><br>';
+  o+='<b>4. Bending moment diagram.</b> M(x) = algebraic sum of moments about the cut of all left-hand forces (upward force × arm positive; clockwise applied couple positive). M = 0 at simple and free ends; |M|max = '+fmt(Math.abs(c.maxM.M),2)+' kN·m at x = '+fmt(c.maxM.x,2)+' m, coincident with the zero-shear station since dM/dx = V.'+(S.beamType==='cantilever'?' The diagram is wholly hogging and therefore plotted below the reference axis.':' Hogging regions plot below the reference axis.')+'<br><br>For specific quantities request: <i>"reactions from left end"</i>, <i>"section at x m"</i>, or <i>"location of maximum moment"</i>.';
+  return o;
+}
+function reactLeft(){
+  const c=S.current;if(!c)return noSolve();
+  if(!c.beamInfo.A)return 'The present beam is a cantilever: the single fixed support provides the vertical reaction, the horizontal reaction and the fixing moment. Hence R = ΣW = '+fmt(c.reactions[0].ry,2)+' kN and M_fix = Σ(Wᵢ·xᵢ) measured from the fixed end = '+fmt(c.reactions[0].m,2)+' kN·m. Two-support equilibrium equations are not required.';
+  const A=c.beamInfo.A,B=c.beamInfo.B;
+  const terms=c.eqs.map(function(e){return e.t==='m'?fmt(e.v,2)+' (couple, added directly)':fmt(e.v,2)+'×'+fmt(e.x-A.x,2);}).join(' + ');
+  return '<b>Moments about the left support A (x = '+fmt(A.x,2)+' m):</b> selecting A as the moment centre removes Rₐ from the equation because its line of action passes through A, leaving a single unknown.<br>ΣM_A (applied loads) = '+terms+' = '+fmt(c.beamInfo.momentAboutA,2)+' kN·m (clockwise couples enter with positive sign).<br>Equilibrium requires Rᵦ·L_AB = ΣM_A, hence Rᵦ = '+fmt(c.beamInfo.momentAboutA,2)+' / '+fmt(c.beamInfo.span,2)+' = <b>'+fmt(c.reactions[1].ry,2)+' kN</b>.<br>Vertical equilibrium ΣFy = 0 then yields Rₐ = ΣW − Rᵦ = '+fmt(c.totalW,2)+' − '+fmt(c.reactions[1].ry,2)+' = <b>'+fmt(c.reactions[0].ry,2)+' kN</b>.';
+}
+function reactRight(){
+  const c=S.current;if(!c)return noSolve();
+  if(!c.beamInfo.A)return 'Cantilever: single support — refer to "reactions from left end".';
+  const A=c.beamInfo.A,B=c.beamInfo.B;
+  const mB=c.eqs.reduce(function(s,e){return s+(e.t==='m'?-e.v:e.v*(B.x-e.x));},0);
+  return '<b>Moments about the right support B (x = '+fmt(B.x,2)+' m):</b> here Rᵦ is eliminated and Rₐ remains as the single unknown.<br>ΣM_B = Σ Wᵢ·(x_B − xᵢ), with clockwise applied couples subtracted, = '+fmt(mB,2)+' kN·m.<br>Hence Rₐ = '+fmt(mB,2)+' / '+fmt(c.beamInfo.span,2)+' = <b>'+fmt(mB/c.beamInfo.span,2)+' kN</b> (consistent with '+fmt(c.reactions[0].ry,2)+'), and Rᵦ = ΣW − Rₐ = '+fmt(c.reactions[1].ry,2)+' kN. Agreement of both moment centres confirms the solution.';
+}
+function explainSection(x){
+  const c=S.current;if(!c)return noSolve();
+  if(x<0||x>c.L)return 'The section must lie within 0 ≤ x ≤ '+fmt(c.L,2)+' m for the present beam.';
+  const r=c.sectionAt(x);
+  let vT=[],mT=[];
+  c.reactions.forEach(function(rr,i){if(rr.x<=x+1e-9){vT.push('+R'+(i+1)+'('+fmt(rr.ry,2)+')');mT.push('+R'+(i+1)+'×'+fmt(x-rr.x,2)+(rr.m?(' −M_fix('+fmt(rr.m,2)+')'):''));}});
+  c.loads.forEach(function(ld){
+    if(ld.type==='point'&&ld.x<=x+1e-9){vT.push('−'+fmt(ld.v,2));mT.push('−'+fmt(ld.v,2)+'×'+fmt(x-ld.x,2));}
+    else if(ld.type==='udl'){const a=Math.max(0,Math.min(x,ld.x+ld.len)-ld.x);if(a>0){const W=ld.v*a;vT.push('−w·a('+fmt(W,2)+')');mT.push('−'+fmt(W,2)+'×'+fmt(x-(ld.x+a/2),2));}}
+    else if(ld.type==='uvl'){const a=Math.max(0,Math.min(x,ld.x+ld.len)-ld.x);if(a>0){const W=ld.v*a*a/(2*ld.len);vT.push('−W_uvl('+fmt(W,2)+')');mT.push('−'+fmt(W,2)+'×'+fmt(x-(ld.x+2*a/3),2));}}
+    else if(ld.type==='moment'&&ld.x<=x+1e-9){mT.push('+M₀('+fmt(ld.v,2)+')');}
+  });
+  let verdict;
+  if(r.M<-1e-9)verdict='negative, i.e. hogging, plotted below the axis.';
+  else if(r.M>1e-9)verdict='positive, i.e. sagging, plotted above the axis.';
+  else verdict='zero; a sign change here would denote a point of contraflexure.';
+  return '<b>Section at x = '+fmt(x,2)+' m</b> — equilibrium of the left segment:<br>V(x) = ΣFy = '+vT.join(' ')+' = <b>'+fmt(r.V,2)+' kN</b><br>M(x) = ΣM about the cut = '+mT.join(' ')+' = <b>'+fmt(r.M,2)+' kN·m</b> — '+verdict;
+}
+function maxMomentWhere(){
+  const c=S.current;if(!c)return noSolve();
+  return 'For the present beam the extremum bending moment is <b>'+fmt(Math.abs(c.maxM.M),2)+' kN·m</b> at <b>x = '+fmt(c.maxM.x,2)+' m</b>. Since dM/dx = V, the extremum necessarily occurs at the station where the shear force diagram crosses zero; for a cantilever this station coincides with the fixed end.';
+}
+const KNOW=[
+  {k:['sign convention','hogging','sagging','negative','below axis','below the axis','why negative'],r:function(){const c=S.current;return '<b>Sign convention for bending moment:</b> a moment producing concavity upwards (tension in the bottom fibre) is termed <b>sagging</b> and taken positive, plotted above the reference axis; a moment producing concavity downwards (tension in the top fibre) is <b>hogging</b>, taken negative and plotted below the axis.'+(c&&S.beamType==='cantilever'?' For the loaded cantilever every section experiences tension in the top fibre, hence the BMD is entirely hogging: 0 at the free end to −'+fmt(c.reactions[0].m,2)+' kN·m at the fixed end.':c?' In the current model the hogging region occurs near x = '+fmt(c.maxM.x,2)+' m where M = '+fmt(c.maxM.M,2)+' kN·m.':' Cantilevers and the regions over interior supports of overhanging or continuous beams are the standard hogging cases.');}},
+  {k:['sfd','shear force diagram','shear diagram','what is shear force','what is shear','shear force'],r:'<b>Shear force diagram (SFD):</b> V at a section is the algebraic sum of all transverse forces acting on either side of the section; by convention, upward forces on the left segment are positive. Consequences: a concentrated load produces a step equal to its magnitude; a UDL of intensity w produces a linear variation with slope dV/dx = −w; a UVL produces a parabolic variation; an applied couple produces no change. Closure of the diagram to zero at the far end constitutes a check on the computed reactions.'},
+  {k:['bmd','bending moment diagram','moment diagram','bm diagram','what is bending moment','bending moment'],r:'<b>Bending moment diagram (BMD):</b> M at a section is the algebraic sum of the moments about that section of all forces on one side of it, with dM/dx = V. Hence constant shear yields a linear moment variation, a UDL a parabolic one and a UVL a cubic one. M vanishes at simple and free ends; the extremum of M occurs where V = 0. Sagging ordinates plot above the reference axis, hogging ordinates below it.'},
+  {k:['udl and uvl','formulas for udl','udl / uvl'],r:'<b>Resultants — UDL:</b> W = w·a acting at mid-length of the loaded region a. Standard cases: simply supported full-span UDL → R = wL/2, M_max = wL²/8 at midspan, δ_max = 5wL⁴/384EI; cantilever full-span → R = wL, M_max = wL²/2 at the fixed end, δ = wL⁴/8EI.<br><b>Resultants — UVL:</b> W = ½·w·a acting at 2a/3 from the zero-intensity end. Simply supported full-span triangular load → R(zero end) = wL/6, R(peak end) = wL/3, M_max ≈ 0.0642·wL² at x ≈ 0.577L.'},
+  {k:['udl','uniformly distributed'],r:'<b>Uniformly distributed load:</b> statically equivalent to a concentrated load W = w·a at the centroid of the loaded region (mid-length for a full-span UDL). Standard results: simply supported, full span — R = wL/2 each, M_max = wL²/8 at midspan, δ_max = 5wL⁴/384EI; cantilever — R = wL, M_max = wL²/2 at the fixed end, δ = wL⁴/8EI. In the SFD the UDL region shows a linear gradient of slope −w; in the BMD a parabola.'},
+  {k:['uvl','triangular','varying load'],r:'<b>Uniformly varying (triangular) load:</b> equivalent to W = ½·w·a acting at 2a/3 from the zero-intensity end (a/3 from the peak). Simply supported full-span case: R = wL/6 at the zero end, wL/3 at the peak end, M_max ≈ 0.0642·wL² at x ≈ 0.577L. The SFD is parabolic and the BMD cubic over the loaded region.'},
+  {k:['point load at','eccentric point','point load anywhere'],r:'<b>Concentrated load at any position on a simply supported beam:</b> with P at distance a from the left support and b = L − a: Rₐ = P·b/L, Rᵦ = P·a/L. The maximum bending moment occurs under the load: M = P·a·b/L. The SFD shows a step of magnitude P at the load station.'},
+  {k:['cantilever'],r:'<b>Cantilever:</b> statically determinate with a single fixed support supplying a vertical reaction, a horizontal reaction and a fixing moment. For downward loading, R = ΣW and M_fix = Σ(Wᵢ·xᵢ) with xᵢ measured from the fixed end. All sections are in hogging, so the BMD is entirely negative: tip load P gives M = −PL; full-span UDL gives M = −wL²/2. Your notebook case (L = 2 m, w = 1.5 kN/m, P = 2 kN at 0.5 m from the free end) yields R = 5 kN and M_fix = −6 kN·m.'},
+  {k:['overhang','overhanging'],r:'<b>Overhanging beam:</b> the supports lie within the overall length, so the overhang behaves as a cantilever relative to the adjacent support and induces a hogging moment at that support, while the interior span is generally sagging. Reactions follow from ΣM and ΣFy in the usual way; the resulting sign change in the BMD produces points of contraflexure. Your notebook case gives M_B = −37.5 kN·m at the support adjacent to the 1 m overhang.'},
+  {k:['contraflexure','inflection','point of contra'],r:'<b>Point of contraflexure (inflection point):</b> a section at which the bending moment is zero and changes sign, i.e. where the curvature reverses from sagging to hogging or vice versa. It is located by solving M(x) = 0 within a region of sign change, and occurs typically in overhanging and continuous beams. A zero moment at a simple end without sign change is not a point of contraflexure.'},
+  {k:['couple','applied moment','moment jump'],r:'<b>Applied couple (concentrated moment):</b> contributes no transverse force and therefore causes no step in the SFD. It introduces a step change of magnitude M₀ in the BMD at its point of application; with the usual convention a clockwise couple raises the diagram when traversed from left to right. In your notebook case the 30 kN·m clockwise couple at D produces the jump 75 → 105 kN·m.'},
+  {k:['equilibrium','sigma','sum of forces','statics','balance'],r:'<b>Conditions of static equilibrium (planar):</b> ΣFx = 0, ΣFy = 0 and ΣM = 0 about any point. For beams with two vertical reaction unknowns, ΣFy = 0 combined with ΣM = 0 taken about one support — which eliminates that reaction from the moment equation — determines both reactions directly. Such beams are statically determinate.'},
+  {k:['section method','method of sections','cut'],r:'<b>Method of sections:</b> the beam is cut at distance x and equilibrium of one segment is enforced: V(x) = ΣFy of the segment forces, M(x) = ΣM about the cut of the same forces. Separate expressions apply between load discontinuities; evaluating them at the interval boundaries and joining the ordinates constructs the SFD and BMD.'},
+  {k:['deflection','slope','delta','sag'],r:'<b>Deflection:</b> obtained from the elastic-curve equation EI·d²v/dx² = M(x). Standard maxima: simply supported with central point load, δ = PL³/48EI; full-span UDL, δ = 5wL⁴/384EI; cantilever tip load, δ = PL³/3EI; cantilever UDL, δ = wL⁴/8EI. Serviceability limits are commonly span/250 to span/360.'},
+  {k:['units','mpa','convert'],r:'<b>Unit consistency:</b> with forces in kN and lengths in m, V is obtained in kN and M in kN·m. For bending stress σ = M·y/I, express M in N·mm (1 kN·m = 10⁶ N·mm) with y and I in mm; σ then follows directly in MPa.'},
+  {k:['where is max','max moment','maximum moment','max bm','strongest'],r:maxMomentWhere},
+  {k:['from right','about right','right support','right end'],r:reactRight},
+  {k:['from left','about left','left support','left end','taking moments'],r:reactLeft},
+  {k:['complete process','full solution','step by step','step-by-step','solve this','whole problem','entire problem','walk me','complete procedure','explain the complete','process of solving','how to solve this','complete method'],r:walkthrough},
+  {k:['current problem','this beam','my beam','summary'],r:function(){const c=S.current;if(!c)return noSolve();return '<b>Current model:</b> '+c.beamInfo.type+', L = '+fmt(c.L,2)+' m<br>'+eqList()+'<br>Reactions: '+c.reactions.map(function(r,i){return 'R'+(i+1)+' = '+fmt(r.ry,2)+' kN'+(Math.abs(r.m)>1e-4?' (M = '+fmt(r.m,2)+' kN·m)':'');}).join('; ')+'<br>|V|max = '+fmt(Math.abs(c.maxV.V),2)+' kN at x = '+fmt(c.maxV.x,2)+' m; |M|max = '+fmt(Math.abs(c.maxM.M),2)+' kN·m at x = '+fmt(c.maxM.x,2)+' m. Request "complete process" for the full derivation.';}},
+  {k:['quiz','test me'],r:'Proceed to <b>Step 6 — Quiz Time</b>: six questions generated from your solved model together with core conceptual items, a five-minute limit, and immediate grading with explanations.'},
+  {k:['thank','thanks','super','great','nice','good'],r:'You are welcome. Further queries may concern any section value ("section at 2 m"), the sign convention, standard load resultants, or deflection formulae.'},
+  {k:['hello','hi ','hey','namaste','who are you','good morning'],r:'Greetings. This tutor handles beam analysis at course level: reactions by equilibrium, SFD and BMD by the method of sections, sign conventions, standard load cases and deflection formulae, with numerical reference to your solved model. Request the "complete process" for a full worked derivation, or use 🎤 for voice input.'}
+];
+function botAnswer(q){
+  const ql=normQ(q);
+  const sec=ql.match(/(?:section|cut)\s+(?:at\s+)?(\d+(?:\.\d+)?)\s*m?\b/);
+  if(sec)return explainSection(+sec[1]);
+  let best=null,bestScore=0;
+  KNOW.forEach(function(it){
+    let sc=0;
+    it.k.forEach(function(k){
+      const nk=normQ(k);
+      if(ql.indexOf(nk)!==-1)sc+=nk.length;
+      else{
+        const toks=nk.split(' ').filter(function(t){return t.length>3;});
+        if(toks.length>1&&toks.every(function(t){return ql.indexOf(t)!==-1;}))sc+=nk.length*0.8;
+      }
+    });
+    if(sc>bestScore){bestScore=sc;best=it;}
+  });
+  if(best&&bestScore>3)return typeof best.r==='function'?best.r():best.r;
+  return 'The following queries are supported: (1) <i>"complete process"</i> — full numerical solution of the current model; (2) <i>"reactions from left end"</i> or <i>"from right end"</i> — moment-equilibrium derivation; (3) <i>"section at x m"</i> — V and M at a specified cut with term-by-term evaluation; (4) conceptual items — sign convention, SFD/BMD construction, UDL and UVL resultants, couples, contraflexure, deflection formulae and unit consistency.';
+}
+function askBot(q){
+  const m=$('chatMessages');
+  const u=document.createElement('div');u.className='msg user';u.innerHTML='<b>You</b>'+q;m.append(u);m.scrollTop=m.scrollHeight;
+  const ty=document.createElement('div');ty.className='msg bot typing';ty.innerHTML='<b>AI Tutor</b><span class="dots"><i></i><i></i><i></i></span>';
+  m.append(ty);m.scrollTop=m.scrollHeight;
+  setTimeout(function(){
+    ty.remove();
+    const b=document.createElement('div');b.className='msg bot';
+    b.innerHTML='<b>AI Tutor</b>'+botAnswer(q);
+    m.append(b);m.scrollTop=m.scrollHeight;
+  },650+Math.random()*450);
+}
+document.querySelectorAll('.chip').forEach(ch=>{ch.onclick=function(){askBot(ch.dataset.q);};});
+$('chatFab').onclick=function(){const p=$('chatPanel');p.classList.toggle('open');this.textContent=p.classList.contains('open')?'✕':'🤖';};
+$('cpClose').onclick=function(){$('chatPanel').classList.remove('open');$('chatFab').textContent='🤖';};
+$('sendBtn').onclick=function(){const v=$('chatInput').value.trim();if(!v)return;askBot(v);$('chatInput').value='';};
+$('chatInput').onkeydown=function(e){if(e.key==='Enter')$('sendBtn').click();};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let recog=null,heard=false;
+if(SR){
+  recog=new SR();recog.continuous=false;recog.interimResults=true;
+  recog.onresult=function(e){let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;$('chatInput').value=t;heard=true;};
+  recog.onend=function(){$('micBtn').classList.remove('listening');if(heard){const v=$('chatInput').value.trim();if(v)askBot(v);$('chatInput').value='';}heard=false;};
+  recog.onerror=function(){$('micBtn').classList.remove('listening');heard=false;};
+}
+$('micBtn').onclick=function(){
+  if(!recog){showToast('Voice input not supported — use Chrome/Edge','error');return;}
+  if(this.classList.contains('listening')){recog.stop();return;}
+  heard=false;
+  try{recog.lang='en-IN';recog.start();}
+  catch(e){try{recog.lang='en-US';recog.start();}catch(e2){showToast('Microphone unavailable','error');return;}}
+  this.classList.add('listening');showToast('Listening — speak your query');
+};
+
+$('resetBtn').onclick=function(){if(!confirm('Start a new problem?'))return;S.loads=[];S.current=null;S.beamType='simple';S.L=6;S.method='direct';QUIZ_BUILT_FOR=null;resetSupports();$('inputL').value=6;document.querySelectorAll('#beamGrid .sel-card').forEach(c=>c.classList.toggle('selected',c.dataset.beam==='simple'));document.querySelectorAll('#methodGrid .sel-card').forEach((c,i)=>c.classList.toggle('selected',i===0));goToPage(1);showToast('Model reset');};
+
+renderBeam();renderSupportsList();
+</script>
+</body></html>
